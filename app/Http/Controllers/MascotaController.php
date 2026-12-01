@@ -56,6 +56,7 @@ class MascotaController extends Controller
         $data = $request->validate([
             'nombre' => 'required|string|max:255',
             'especie' => 'required|string',
+            'sexo' => 'required|in:macho,hembra',
             'raza' => 'nullable|string',
             'fecha_nacimiento' => 'nullable|date|before_or_equal:today',
             'foto' => 'nullable|image|max:2048',
