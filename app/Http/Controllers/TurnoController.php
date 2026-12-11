@@ -155,7 +155,19 @@ class TurnoController extends Controller
         $userId = auth()->id();
         $turno = $db->getReference('turnos/' . $userId . '/' . $id)->getValue();
 
-        if ($turno && !empty($turno['vet_id'])) {
+        if (!$turno) {
+            return redirect('/turnos')->with('error', 'Turno no encontrado.');
+        }
+
+        if (($turno['estado'] ?? '') === 'completado') {
+            return redirect('/turnos')->with('error', 'No se puede cancelar un turno que ya fue completado.');
+        }
+
+        if (Carbon::parse($turno['fecha'] . ' ' . $turno['hora'])->isPast()) {
+            return redirect('/turnos')->with('error', 'No se puede cancelar un turno cuya fecha ya pasó.');
+        }
+
+        if (!empty($turno['vet_id'])) {
             $db->getReference('agenda/' . $turno['vet_id'] . '/' . $turno['fecha'] . '/' . $this->horaKey($turno['hora']))->remove();
         }
 

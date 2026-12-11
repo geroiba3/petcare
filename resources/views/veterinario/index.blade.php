@@ -49,7 +49,11 @@
                     <div class="card card-petcare p-4">
                         <div class="d-flex justify-content-between align-items-start mb-2">
                             <h5 class="fw-bold mb-0">🐾 {{ $turno['mascota_nombre'] }}</h5>
-                            <span class="badge bg-warning text-dark">Pendiente</span>
+                            @if(\Carbon\Carbon::parse($turno['fecha'] . ' ' . $turno['hora'])->isPast())
+                                <span class="badge bg-secondary">Vencido</span>
+                            @else
+                                <span class="badge bg-warning text-dark">Pendiente</span>
+                            @endif
                         </div>
                         <p class="text-muted mb-1">👤 Dueño: {{ $turno['usuario_nombre'] }}</p>
                         <p class="text-muted mb-1">📅 {{ $turno['fecha'] }} — 🕐 {{ $turno['hora'] }}</p>
@@ -89,12 +93,16 @@
                             @php $t = $turnosPorFechaHora[$dia['fecha']][$hora] ?? null; @endphp
                             <div class="border-bottom border-start p-2" style="min-height: 84px;">
                                 @if($t)
+                                    @php $vencido = \Carbon\Carbon::parse($dia['fecha'] . ' ' . $hora)->isPast(); @endphp
                                     <a href="{{ route('veterinario.completar', $t['turno_id']) }}"
                                        class="d-block text-decoration-none rounded p-2 h-100"
-                                       style="background: #FFF3CD; border-left: 4px solid #FFC107;">
+                                       style="{{ $vencido ? 'background: #E9ECEF; border-left: 4px solid #6C757D;' : 'background: #FFF3CD; border-left: 4px solid #FFC107;' }}">
                                         <div class="fw-bold small text-dark">🐾 {{ $t['mascota_nombre'] }}</div>
                                         <div class="small text-muted">{{ $t['motivo'] }}</div>
                                         <div class="small text-muted">👤 {{ $t['usuario_nombre'] }}</div>
+                                        @if($vencido)
+                                            <span class="badge bg-secondary mt-1">Vencido</span>
+                                        @endif
                                     </a>
                                 @endif
                             </div>
