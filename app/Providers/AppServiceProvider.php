@@ -21,6 +21,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Mensajes de validación y fechas en español en toda la aplicación.
+        app()->setLocale('es');
+        \Carbon\Carbon::setLocale('es');
+
         Auth::provider('firebase', function ($app, array $config) {
     return new FirebaseUserProvider();
 });

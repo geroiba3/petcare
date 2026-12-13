@@ -22,12 +22,31 @@ class TurnoController extends Controller
     {
         $db = Firebase::database();
         $userId = auth()->id();
-        $mascotas = $db->getReference('mascotas/' . $userId)->getValue();
+        $esVet = $this->esVeterinario();
         $veterinarias = $db->getReference('veterinarias')->getValue();
+
+        // Un veterinario agenda turnos para las mascotas de sus pacientes (de cualquier dueño);
+        // un dueño solo puede sacar turnos para sus propias mascotas.
+        $mascotas = [];
+        $mascotasPorDueno = [];
+        if ($esVet) {
+            $mascotasPorDueno = $this->mascotasDeTodosLosDuenos($db);
+        } else {
+            $mascotas = $db->getReference('mascotas/' . $userId)->getValue();
+        }
 
         $veterinariaSeleccionada = $request->query('veterinaria_id');
         $vetSeleccionado = $request->query('vet_id');
         $fechaSeleccionada = $request->query('fecha');
+
+        // Para el veterinario, la primera vez se preselecciona su propia veterinaria y su agenda.
+        if ($esVet && !$request->has('veterinaria_id') && !$request->has('vet_id')) {
+            $propia = $db->getReference('usuarios/' . $userId . '/veterinaria_id')->getValue();
+            if ($propia) {
+                $veterinariaSeleccionada = (string) $propia;
+                $vetSeleccionado = (string) $userId;
+            }
+        }
 
         // Antes: User::where('role', 'vet')->where('veterinaria_id', ...)->get()
         $vets = collect();
@@ -53,6 +72,8 @@ class TurnoController extends Controller
         }
 
         return view('turnos.create', [
+            'esVet' => $esVet,
+            'mascotasPorDueno' => $mascotasPorDueno,
             'mascotas' => $mascotas ?? [],
             'veterinarias' => $veterinarias ?? [],
             'vets' => $vets,
@@ -61,6 +82,39 @@ class TurnoController extends Controller
             'fechaSeleccionada' => $fechaSeleccionada,
             'horariosDisponibles' => $horariosDisponibles,
         ]);
+    }
+
+    private function esVeterinario(): bool
+    {
+        $user = auth()->user();
+        return $user && method_exists($user, 'isVet') && $user->isVet();
+    }
+
+    /**
+     * Mascotas activas de todos los dueños, agrupadas por dueño y ordenadas por nombre.
+     * Formato: [duenoId => ['dueno' => nombre, 'mascotas' => [mascotaId => datos]]]
+     */
+    private function mascotasDeTodosLosDuenos($db): array
+    {
+        $todas = $db->getReference('mascotas')->getValue() ?? [];
+        $usuarios = $db->getReference('usuarios')->getValue() ?? [];
+        $grupos = [];
+
+        foreach ($todas as $duenoId => $suyas) {
+            $dueno = $usuarios[$duenoId] ?? null;
+            if (!is_array($suyas) || !is_array($dueno) || ($dueno['activo'] ?? true) === false) {
+                continue;
+            }
+            $activas = array_filter($suyas, fn($m) => is_array($m) && ($m['activo'] ?? true) !== false);
+            if (!$activas) {
+                continue;
+            }
+            uasort($activas, fn($a, $b) => strcasecmp($a['nombre'] ?? '', $b['nombre'] ?? ''));
+            $grupos[$duenoId] = ['dueno' => $dueno['name'] ?? '(sin nombre)', 'mascotas' => $activas];
+        }
+
+        uasort($grupos, fn($a, $b) => strcasecmp($a['dueno'], $b['dueno']));
+        return $grupos;
     }
 
     private function horaKey(string $hora): string
@@ -109,6 +163,7 @@ class TurnoController extends Controller
         $data = $request->validate([
             'mascota_id' => 'required|string',
             'mascota_nombre' => 'required|string',
+            'dueno_id' => 'nullable|string',
             'veterinaria_id' => 'required|string',
             'veterinaria_nombre' => 'required|string',
             'vet_id' => 'required|string',
@@ -118,7 +173,20 @@ class TurnoController extends Controller
         ]);
 
         $db = Firebase::database();
-        $userId = auth()->id();
+        $esVet = $this->esVeterinario();
+
+        // Dueño del turno: el propio usuario, salvo que un veterinario agende para un paciente.
+        $userId = ($esVet && !empty($data['dueno_id'])) ? $data['dueno_id'] : auth()->id();
+
+        $mascota = $db->getReference('mascotas/' . $userId . '/' . $data['mascota_id'])->getValue();
+        if (!$mascota) {
+            return back()->withInput()->with('error', 'La mascota seleccionada no existe.');
+        }
+        $data['mascota_nombre'] = $mascota['nombre'] ?? $data['mascota_nombre'];
+
+        $duenoNombre = (string) auth()->id() === (string) $userId
+            ? auth()->user()->name
+            : ($db->getReference('usuarios/' . $userId . '/name')->getValue() ?? '');
 
         $ocupado = $db->getReference('agenda/' . $data['vet_id'] . '/' . $data['fecha'] . '/' . $this->horaKey($data['hora']))->getValue();
         if ($ocupado) {
@@ -136,9 +204,12 @@ class TurnoController extends Controller
             'motivo' => $data['motivo'],
             'estado' => 'pendiente',
             'usuario_id' => $userId,
-            'usuario_nombre' => auth()->user()->name,
+            'usuario_nombre' => $duenoNombre,
             'created_at' => now()->toDateTimeString(),
         ];
+        if ((string) auth()->id() !== (string) $userId) {
+            $turno['agendado_por'] = auth()->id();
+        }
 
         $ref = $db->getReference('turnos/' . $userId)->push($turno);
         $turnoId = $ref->getKey();
@@ -147,7 +218,11 @@ class TurnoController extends Controller
         $db->getReference('turnos_pendientes/' . $turnoId)->set($turno);
         $db->getReference('agenda/' . $data['vet_id'] . '/' . $data['fecha'] . '/' . $this->horaKey($data['hora']))->set($turnoId);
 
-        return redirect('/turnos')->with('success', '¡Turno reservado!');
+        if ((string) auth()->id() !== (string) $userId) {
+            return redirect('/veterinario')->with('success', '¡Turno agendado! Lo ves en tu agenda.');
+        }
+
+        return redirect('/turnos')->with('success', $esVet ? '¡Turno agendado!' : '¡Turno reservado!');
     }
 
     public function destroy($id)

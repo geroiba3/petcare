@@ -4,8 +4,12 @@
 
     <div class="d-flex justify-content-between align-items-center mb-5">
         <h2 class="fw-bold">Mis turnos</h2>
-        <a href="/turnos/crear" class="btn btn-petcare">+ Sacar turno</a>
+        <a href="/turnos/crear" class="btn btn-petcare">{{ auth()->user()->isVet() ? '+ Agendar turno' : '+ Sacar turno' }}</a>
     </div>
+
+    @if(auth()->user()->isVet())
+        <p class="text-muted small mb-4">Acá ves los turnos de tus propias mascotas. Los turnos que agendás para tus pacientes aparecen en tu agenda del Panel Veterinario.</p>
+    @endif
 
     @if(session('success'))
         <div class="alert alert-success mb-4">{{ session('success') }}</div>
@@ -19,9 +23,9 @@
         <div class="card card-petcare p-5 text-center">
             <div class="fs-1 mb-3">📅</div>
             <h4 class="fw-bold">Todavía no tenés turnos</h4>
-            <p class="text-muted">Sacá tu primer turno para tu mascota.</p>
+            <p class="text-muted">{{ auth()->user()->isVet() ? 'Agendá un turno para una mascota de tus pacientes.' : 'Sacá tu primer turno para tu mascota.' }}</p>
             <div>
-                <a href="/turnos/crear" class="btn btn-petcare">Sacar turno</a>
+                <a href="/turnos/crear" class="btn btn-petcare">{{ auth()->user()->isVet() ? 'Agendar turno' : 'Sacar turno' }}</a>
             </div>
         </div>
     @else

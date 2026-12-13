@@ -32,6 +32,8 @@
                    placeholder="Ej: Lun a Vie 9:00-18:00, Sáb 9:00-13:00">
         </div>
 
+        @include('admin.veterinarias._ubicacion', ['lat' => '', 'lng' => ''])
+
         <div class="d-flex gap-2">
             <button type="submit" class="btn btn-petcare">Guardar</button>
             <a href="{{ route('admin.veterinarias.index') }}" class="btn btn-outline-secondary">Cancelar</a>

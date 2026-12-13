@@ -7,10 +7,14 @@
 
             <div class="d-flex align-items-center mb-4">
                 <a href="/turnos" class="text-muted text-decoration-none me-3">← Volver</a>
-                <h2 class="fw-bold mb-0">Sacar turno</h2>
+                <h2 class="fw-bold mb-0">{{ $esVet ? 'Agendar turno' : 'Sacar turno' }}</h2>
             </div>
 
-            @if(count($mascotas) === 0)
+            @if($esVet && count($mascotasPorDueno) === 0)
+                <div class="card card-petcare p-4 text-center py-4">
+                    <p class="text-muted mb-0">Todavía no hay mascotas cargadas por ningún dueño.</p>
+                </div>
+            @elseif(!$esVet && count($mascotas) === 0)
                 <div class="card card-petcare p-4 text-center py-4">
                     <p class="text-muted mb-3">Necesitás agregar una mascota primero.</p>
                     <a href="/mascotas/crear" class="btn btn-petcare">Agregar mascota</a>
@@ -93,18 +97,33 @@
                                 @endif
 
                                 <input type="hidden" name="veterinaria_id" value="{{ $veterinariaSeleccionada }}">
-                                <input type="hidden" name="veterinaria_nombre" value="{{ $veterinarias[$veterinariaSeleccionada]['nombre'] }}">
+                                <input type="hidden" name="veterinaria_nombre" value="{{ $veterinarias[$veterinariaSeleccionada]['nombre'] ?? '' }}">
                                 <input type="hidden" name="vet_id" value="{{ $vetSeleccionado }}">
                                 <input type="hidden" name="fecha" value="{{ $fechaSeleccionada }}">
 
                                 <div class="mb-3">
-                                    <label class="form-label fw-medium">Mascota</label>
-                                    <select name="mascota_select" class="form-select" required onchange="actualizarMascota(this)">
-                                        <option value="">Seleccioná una mascota</option>
-                                        @foreach($mascotas as $id => $mascota)
-                                            <option value="{{ $id }}|{{ $mascota['nombre'] }}">{{ $mascota['nombre'] }}</option>
-                                        @endforeach
-                                    </select>
+                                    @if ($esVet)
+                                        <label class="form-label fw-medium">Mascota del paciente (agrupadas por dueño)</label>
+                                        <select name="mascota_select" class="form-select" required onchange="actualizarMascota(this)">
+                                            <option value="">Seleccioná una mascota</option>
+                                            @foreach($mascotasPorDueno as $duenoId => $grupo)
+                                                <optgroup label="{{ $grupo['dueno'] }}">
+                                                    @foreach($grupo['mascotas'] as $id => $mascota)
+                                                        <option value="{{ $duenoId }}|{{ $id }}|{{ $mascota['nombre'] ?? '' }}">{{ $mascota['nombre'] ?? 'Sin nombre' }}</option>
+                                                    @endforeach
+                                                </optgroup>
+                                            @endforeach
+                                        </select>
+                                        <input type="hidden" name="dueno_id" id="dueno_id">
+                                    @else
+                                        <label class="form-label fw-medium">Mascota</label>
+                                        <select name="mascota_select" class="form-select" required onchange="actualizarMascota(this)">
+                                            <option value="">Seleccioná una mascota</option>
+                                            @foreach($mascotas as $id => $mascota)
+                                                <option value="{{ $id }}|{{ $mascota['nombre'] }}">{{ $mascota['nombre'] }}</option>
+                                            @endforeach
+                                        </select>
+                                    @endif
                                     <input type="hidden" name="mascota_id" id="mascota_id">
                                     <input type="hidden" name="mascota_nombre" id="mascota_nombre">
                                 </div>
@@ -124,7 +143,7 @@
                                     <textarea name="motivo" class="form-control" rows="3" placeholder="Ej: Control anual, vacunación..." required></textarea>
                                 </div>
 
-                                <button type="submit" class="btn btn-petcare w-100">Confirmar turno</button>
+                                <button type="submit" class="btn btn-petcare w-100">{{ $esVet ? 'Agendar turno' : 'Confirmar turno' }}</button>
                             </form>
                         @endif
                     </div>
@@ -135,7 +154,18 @@
 
     <script>
         function actualizarMascota(select) {
-            const [id, nombre] = select.value.split('|');
+            const partes = select.value.split('|');
+            const duenoInput = document.getElementById('dueno_id');
+            let id, nombre;
+            if (duenoInput) {
+                // Veterinario: el valor es "duenoId|mascotaId|nombre"
+                duenoInput.value = partes[0] || '';
+                id = partes[1] || '';
+                nombre = partes.slice(2).join('|');
+            } else {
+                id = partes[0] || '';
+                nombre = partes.slice(1).join('|');
+            }
             document.getElementById('mascota_id').value = id;
             document.getElementById('mascota_nombre').value = nombre;
         }

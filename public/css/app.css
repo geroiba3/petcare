@@ -33,6 +33,26 @@ body {
     color: white;
 }
 
+/* Botón secundario (contorno) */
+.btn-outline-petcare {
+    background-color: transparent;
+    color: var(--color-primary);
+    border: 1px solid var(--color-primary);
+    border-radius: 50px;
+    font-weight: 600;
+    transition: background 0.2s, color 0.2s;
+}
+
+.btn-outline-petcare:hover,
+.btn-outline-petcare:focus {
+    background-color: var(--color-primary);
+    color: white;
+}
+
+.btn-outline-petcare:disabled {
+    opacity: 0.5;
+}
+
 /* Cards */
 .card-petcare {
     border: none;

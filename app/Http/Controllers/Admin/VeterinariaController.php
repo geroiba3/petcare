@@ -37,6 +37,8 @@ class VeterinariaController extends Controller
             'direccion' => 'required|string|max:255',
             'telefono' => 'nullable|string|max:50',
             'horarios' => 'nullable|string|max:255',
+            'lat' => 'nullable|numeric|between:-90,90',
+            'lng' => 'nullable|numeric|between:-180,180',
         ]);
 
         $db = Firebase::database();
@@ -46,6 +48,8 @@ class VeterinariaController extends Controller
             'direccion' => $data['direccion'],
             'telefono' => $data['telefono'] ?? '',
             'horarios' => $data['horarios'] ?? '',
+            'lat' => isset($data['lat']) ? (float) $data['lat'] : null,
+            'lng' => isset($data['lng']) ? (float) $data['lng'] : null,
             'created_at' => now()->toDateTimeString(),
         ]);
 
@@ -76,9 +80,14 @@ class VeterinariaController extends Controller
             'direccion' => 'required|string|max:255',
             'telefono' => 'nullable|string|max:50',
             'horarios' => 'nullable|string|max:255',
+            'lat' => 'nullable|numeric|between:-90,90',
+            'lng' => 'nullable|numeric|between:-180,180',
         ]);
 
         $db = Firebase::database();
+        $data['lat'] = isset($data['lat']) ? (float) $data['lat'] : null;
+        $data['lng'] = isset($data['lng']) ? (float) $data['lng'] : null;
+
         $db->getReference('veterinarias/' . $id)->update($data);
 
         return redirect()->route('admin.veterinarias.index')->with('success', '¡Veterinaria actualizada!');

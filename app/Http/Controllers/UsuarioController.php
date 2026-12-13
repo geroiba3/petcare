@@ -125,6 +125,14 @@ class UsuarioController extends Controller
             'hora_inicio' => 'required',
             'hora_fin' => 'required|after:hora_inicio',
             'duracion_min' => 'required|integer|in:15,20,30,45,60',
+        ], [
+            'dias.required' => 'Marcá al menos un día de atención.',
+            'dias.min' => 'Marcá al menos un día de atención.',
+            'hora_inicio.required' => 'Completá la hora "Desde".',
+            'hora_fin.required' => 'Completá la hora "Hasta".',
+            'hora_fin.after' => 'La hora "Hasta" tiene que ser posterior a la hora "Desde".',
+            'duracion_min.required' => 'Elegí la duración de cada turno.',
+            'duracion_min.in' => 'Elegí una duración de turno válida.',
         ]);
 
         $horario = [
