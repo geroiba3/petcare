@@ -17,7 +17,7 @@
             <a href="/turnos" class="text-decoration-none">
                 <div class="card card-petcare p-4 text-center">
                     <div class="fs-1 mb-3">📅</div>
-                    <h5 class="fw-bold text-dark">Agenda</h5>
+                    <h5 class="fw-bold text-dark">{{ auth()->user()->isVet() ? 'Agenda' : 'Turnos' }}</h5>
                 </div>
             </a>
         </div>

@@ -38,7 +38,10 @@
                     </div>
 
                     <div class="mb-4">
-                        <label class="form-label fw-medium">Foto de perfil</label>
+                        <label class="form-label fw-medium d-block">Foto de perfil</label>
+                        @if($user->foto)
+                            <img src="{{ $user->foto }}" alt="Foto actual" class="rounded-circle mb-2" width="80" height="80" style="object-fit: cover;">
+                        @endif
                         <input type="file" name="foto" accept="image/*" class="form-control">
                     </div>
 

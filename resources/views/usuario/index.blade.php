@@ -13,7 +13,11 @@
 
             {{-- Info actual --}}
             <div class="card card-petcare p-4 mb-4 text-center">
-                <div class="fs-1 mb-2">👤</div>
+                @if($user->foto)
+                    <img src="{{ $user->foto }}" alt="Foto de perfil" class="rounded-circle mx-auto mb-2" width="110" height="110" style="object-fit: cover;">
+                @else
+                    <div class="fs-1 mb-2">👤</div>
+                @endif
                 <h4 class="fw-bold mb-1">{{ $user->name }}</h4>
                 <p class="text-muted mb-1">{{ $user->email }}</p>
                 <span class="badge 
