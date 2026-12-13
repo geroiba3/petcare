@@ -135,6 +135,31 @@ class VeterinarioController extends Controller
         return redirect('/veterinario')->with('success', 'Consulta guardada en el historial.');
     }
 
+    /**
+     * Mascotas (usuario_id => [mascota_id,...]) que el veterinario logueado atendió o tiene asignadas
+     * en un turno. Solo sobre ellas puede ver el historial.
+     */
+    private function pacientesDelVeterinario($db): array
+    {
+        $miId = (string) auth()->id();
+        $turnos = $db->getReference('turnos_pendientes')->getValue() ?? [];
+        $pacientes = [];
+        foreach ($turnos as $t) {
+            if (!is_array($t) || (string) ($t['vet_id'] ?? '') !== $miId) {
+                continue;
+            }
+            if (!empty($t['usuario_id']) && !empty($t['mascota_id'])) {
+                $pacientes[$t['usuario_id']][$t['mascota_id']] = true;
+            }
+        }
+        return $pacientes;
+    }
+
+    private function esPacienteDelVeterinario($db, $userId, $mascotaId): bool
+    {
+        return isset($this->pacientesDelVeterinario($db)[$userId][$mascotaId]);
+    }
+
     public function buscar(Request $request)
     {
         if (!auth()->user()->isVet()) {
@@ -143,37 +168,32 @@ class VeterinarioController extends Controller
 
         $query = trim((string) $request->query('q', ''));
         $resultados = [];
+        $db = Firebase::database();
 
-        if ($query !== '') {
-            $db = Firebase::database();
-            $usuarios = $db->getReference('usuarios')->getValue() ?? [];
+        foreach ($this->pacientesDelVeterinario($db) as $userId => $mascotasIds) {
+            $usuario = $db->getReference('usuarios/' . $userId)->getValue();
+            if (!is_array($usuario)) {
+                continue;
+            }
+            $nombreDueno = $usuario['name'] ?? '';
+            $emailDueno = $usuario['email'] ?? '';
+            $duenoCoincide = $query === '' || stripos($nombreDueno, $query) !== false || stripos($emailDueno, $query) !== false;
 
-            foreach ($usuarios as $userId => $usuario) {
-                if (!is_array($usuario)) {
+            foreach (array_keys($mascotasIds) as $mascotaId) {
+                $mascota = $db->getReference('mascotas/' . $userId . '/' . $mascotaId)->getValue();
+                if (!is_array($mascota)) {
                     continue;
                 }
-                $nombreDueno = $usuario['name'] ?? '';
-                $emailDueno = $usuario['email'] ?? '';
-                $duenoCoincide = stripos($nombreDueno, $query) !== false || stripos($emailDueno, $query) !== false;
-
-                $mascotas = $db->getReference('mascotas/' . $userId)->getValue() ?? [];
-                foreach ($mascotas as $mascotaId => $mascota) {
-                    if (!is_array($mascota)) {
-                        continue;
-                    }
-                    $nombreMascota = $mascota['nombre'] ?? '';
-                    $mascotaCoincide = stripos($nombreMascota, $query) !== false;
-
-                    if ($duenoCoincide || $mascotaCoincide) {
-                        $resultados[] = [
-                            'user_id' => $userId,
-                            'mascota_id' => $mascotaId,
-                            'mascota_nombre' => $nombreMascota,
-                            'especie' => $mascota['especie'] ?? '',
-                            'dueno_nombre' => $nombreDueno,
-                            'dueno_email' => $emailDueno,
-                        ];
-                    }
+                $nombreMascota = $mascota['nombre'] ?? '';
+                if ($duenoCoincide || stripos($nombreMascota, $query) !== false) {
+                    $resultados[] = [
+                        'user_id' => $userId,
+                        'mascota_id' => $mascotaId,
+                        'mascota_nombre' => $nombreMascota,
+                        'especie' => $mascota['especie'] ?? '',
+                        'dueno_nombre' => $nombreDueno,
+                        'dueno_email' => $emailDueno,
+                    ];
                 }
             }
         }
@@ -188,6 +208,10 @@ class VeterinarioController extends Controller
     {
         if (!auth()->user()->isVet()) {
             return redirect('/dashboard')->with('error', 'No tenés permisos para acceder a esta sección.');
+        }
+
+        if (!$this->esPacienteDelVeterinario(Firebase::database(), $userId, $mascotaId)) {
+            return redirect()->route('veterinario.buscar')->with('error', 'Solo podés ver el historial de las mascotas que atendés.');
         }
 
         $db = Firebase::database();
@@ -218,6 +242,10 @@ class VeterinarioController extends Controller
             return redirect('/dashboard')->with('error', 'No tenés permisos para acceder a esta sección.');
         }
 
+        if (!$this->esPacienteDelVeterinario(Firebase::database(), $userId, $mascotaId)) {
+            return redirect()->route('veterinario.buscar')->with('error', 'Solo podés ver el historial de las mascotas que atendés.');
+        }
+
         $db = Firebase::database();
         $mascota = $db->getReference('mascotas/' . $userId . '/' . $mascotaId)->getValue();
         if (!$mascota) {
@@ -241,6 +269,10 @@ class VeterinarioController extends Controller
     {
         if (!auth()->user()->isVet()) {
             return redirect('/dashboard')->with('error', 'No tenés permisos para acceder a esta sección.');
+        }
+
+        if (!$this->esPacienteDelVeterinario(Firebase::database(), $userId, $mascotaId)) {
+            return redirect()->route('veterinario.buscar')->with('error', 'Solo podés ver el historial de las mascotas que atendés.');
         }
 
         $db = Firebase::database();

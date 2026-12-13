@@ -4,20 +4,21 @@
 
     <div class="d-flex align-items-center mb-4">
         <a href="{{ route('veterinario.index') }}" class="text-muted text-decoration-none me-3">← Volver</a>
-        <h2 class="fw-bold mb-0">Buscar historial de mascota</h2>
+        <h2 class="fw-bold mb-0">Historial de mis pacientes</h2>
     </div>
+    <p class="text-muted">Solo ves el historial de las mascotas que atendés o tenés asignadas en un turno.</p>
 
     <form method="GET" action="{{ route('veterinario.buscar') }}" class="mb-4">
         <div class="input-group">
-            <input type="text" name="q" value="{{ $query }}" class="form-control" placeholder="Nombre de la mascota, del dueño o su email" autofocus>
+            <input type="text" name="q" value="{{ $query }}" class="form-control" placeholder="Filtrar mis pacientes por mascota, dueño o email" autofocus>
             <button type="submit" class="btn btn-petcare">Buscar</button>
         </div>
     </form>
 
-    @if($query !== '' && count($resultados) === 0)
+    @if(count($resultados) === 0)
         <div class="card card-petcare p-5 text-center">
             <h4 class="fw-bold">Sin resultados</h4>
-            <p class="text-muted mb-0">No encontramos ninguna mascota ni dueño que coincida con "{{ $query }}".</p>
+            <p class="text-muted mb-0">{{ $query !== '' ? 'Ninguno de tus pacientes coincide con "'.$query.'".' : 'Todavía no tenés pacientes: aparecen cuando tenés un turno con una mascota.' }}</p>
         </div>
     @elseif(count($resultados) > 0)
         <div class="row g-3">
