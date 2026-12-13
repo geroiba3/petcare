@@ -20,6 +20,14 @@ Route::get('/', function () {
     return view('index');
 });
 
+Route::get('/membresias', function () {
+    return view('membresias');
+})->name('membresias');
+
+Route::get('/servicios', function () {
+    return view('servicios');
+})->name('servicios');
+
 Route::get('/login', function () {
     return view('auth.login');
 })->name('login');
