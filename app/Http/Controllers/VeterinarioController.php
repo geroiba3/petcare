@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\HistorialPdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Kreait\Laravel\Firebase\Facades\Firebase;
@@ -208,6 +209,34 @@ class VeterinarioController extends Controller
             'historial' => $historial,
         ]);
     }
+    /**
+     * Exporta a PDF el historial de una mascota (solo veterinarios).
+     */
+    public function historialPdf($userId, $mascotaId)
+    {
+        if (!auth()->user()->isVet()) {
+            return redirect('/dashboard')->with('error', 'No tenés permisos para acceder a esta sección.');
+        }
+
+        $db = Firebase::database();
+        $mascota = $db->getReference('mascotas/' . $userId . '/' . $mascotaId)->getValue();
+        if (!$mascota) {
+            return redirect()->route('veterinario.buscar')->with('error', 'Mascota no encontrada.');
+        }
+
+        $historial = $db->getReference('historial/' . $userId . '/' . $mascotaId)->getValue() ?? [];
+        uasort($historial, fn($a, $b) => strcmp($b['fecha'] ?? '', $a['fecha'] ?? ''));
+
+        $dueno = $db->getReference('usuarios/' . $userId . '/name')->getValue();
+        $contenido = HistorialPdf::render($mascota, $historial, is_string($dueno) ? $dueno : null);
+        $archivo = 'historial-' . \Illuminate\Support\Str::slug($mascota['nombre'] ?? 'mascota') . '.pdf';
+
+        return response($contenido, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="' . $archivo . '"',
+        ]);
+    }
+
         public function detalleRegistro($userId, $mascotaId, $registroId)
     {
         if (!auth()->user()->isVet()) {

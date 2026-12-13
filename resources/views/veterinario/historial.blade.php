@@ -2,9 +2,12 @@
 
 @section('content')
 
-    <div class="d-flex align-items-center mb-4">
-        <a href="{{ route('veterinario.buscar') }}" class="text-muted text-decoration-none me-3">← Volver a la búsqueda</a>
-        <h2 class="fw-bold mb-0">Historial de {{ $mascota['nombre'] }}</h2>
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div class="d-flex align-items-center">
+            <a href="{{ route('veterinario.buscar') }}" class="text-muted text-decoration-none me-3">← Volver a la búsqueda</a>
+            <h2 class="fw-bold mb-0">Historial de {{ $mascota['nombre'] }}</h2>
+        </div>
+        <a href="{{ route('veterinario.historial.pdf', ['userId' => $userId, 'mascotaId' => $mascotaId]) }}" class="btn btn-outline-petcare">⬇ Exportar PDF</a>
     </div>
 
     <div class="d-flex align-items-center gap-3 mb-4">

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\HistorialPdf;
 use Illuminate\Http\Request;
 use Kreait\Laravel\Firebase\Facades\Firebase;
 
@@ -78,6 +79,31 @@ class HistorialController extends Controller
 
         return redirect()->route('historial.index', $mascotaId)->with('success', '¡Registro agregado!');
     }
+    /**
+     * Exporta el historial médico completo de la mascota a PDF.
+     */
+    public function pdf($mascotaId)
+    {
+        $db = Firebase::database();
+        $userId = auth()->id();
+
+        $mascota = $db->getReference('mascotas/' . $userId . '/' . $mascotaId)->getValue();
+        if (!$mascota) {
+            return redirect('/mascotas')->with('error', 'Mascota no encontrada.');
+        }
+
+        $historial = $db->getReference('historial/' . $userId . '/' . $mascotaId)->getValue() ?? [];
+        uasort($historial, fn($a, $b) => strcmp($b['fecha'] ?? '', $a['fecha'] ?? ''));
+
+        $contenido = HistorialPdf::render($mascota, $historial, auth()->user()->name);
+        $archivo = 'historial-' . \Illuminate\Support\Str::slug($mascota['nombre'] ?? 'mascota') . '.pdf';
+
+        return response($contenido, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="' . $archivo . '"',
+        ]);
+    }
+
         public function show($mascotaId, $registroId)
     {
         $db = Firebase::database();

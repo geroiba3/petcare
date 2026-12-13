@@ -63,6 +63,7 @@ Route::get('/turnos', [TurnoController::class, 'index'])->name('turnos');
 Route::get('/turnos/crear', [TurnoController::class, 'create'])->name('turnos.crear');
 Route::post('/turnos', [TurnoController::class, 'store'])->name('turnos.store');
 Route::delete('/turnos/{id}', [TurnoController::class, 'destroy'])->name('turnos.destroy');
+Route::get('/turnos/{id}/calendario', [TurnoController::class, 'calendario'])->name('turnos.calendario');
 
 Route::get('/mascotas/{mascotaId}/historial', [HistorialController::class, 'index'])->name('historial.index');
 Route::get('/historial/{mascotaId}/crear', [HistorialController::class, 'create'])->name('historial.create');
@@ -73,7 +74,9 @@ Route::get('/veterinario/turnos/{turnoId}/completar', [VeterinarioController::cl
 Route::post('/veterinario/turnos/{turnoId}/completar', [VeterinarioController::class, 'guardarConsulta'])->name('veterinario.guardar');
 Route::get('/veterinario/buscar', [VeterinarioController::class, 'buscar'])->name('veterinario.buscar');
 Route::get('/veterinario/mascotas/{userId}/{mascotaId}/historial', [VeterinarioController::class, 'historialMascota'])->name('veterinario.historial');
+Route::get('/mascotas/{mascotaId}/historial/pdf', [HistorialController::class, 'pdf'])->name('historial.pdf');
 Route::get('/mascotas/{mascotaId}/historial/{registroId}', [HistorialController::class, 'show'])->name('historial.show');
+Route::get('/veterinario/mascotas/{userId}/{mascotaId}/historial/pdf', [VeterinarioController::class, 'historialPdf'])->name('veterinario.historial.pdf');
 Route::get('/veterinario/mascotas/{userId}/{mascotaId}/historial/{registroId}', [VeterinarioController::class, 'detalleRegistro'])->name('veterinario.historial.detalle');
 
 

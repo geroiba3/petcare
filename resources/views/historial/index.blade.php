@@ -7,7 +7,10 @@
             <a href="/mascotas" class="text-muted text-decoration-none me-3">← Volver</a>
             <h2 class="fw-bold mb-0">Historial de {{ $mascota['nombre'] }}</h2>
         </div>
-        <a href="{{ route('historial.create', $mascotaId) }}" class="btn btn-petcare">+ Agregar registro</a>
+        <div class="d-flex gap-2">
+            <a href="{{ route('historial.pdf', $mascotaId) }}" class="btn btn-outline-petcare">⬇ Exportar PDF</a>
+            <a href="{{ route('historial.create', $mascotaId) }}" class="btn btn-petcare">+ Agregar registro</a>
+        </div>
     </div>
 
     <div class="d-flex align-items-center gap-3 mb-4">

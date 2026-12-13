@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\CalendarioTurno;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Kreait\Laravel\Firebase\Facades\Firebase;
@@ -175,5 +176,23 @@ class TurnoController extends Controller
         $db->getReference('turnos/' . $userId . '/' . $id)->remove();
 
         return redirect('/turnos')->with('success', 'Turno cancelado.');
+    }
+
+    /**
+     * Descarga el turno como archivo .ics (Google Calendar, Apple, Outlook).
+     */
+    public function calendario($id)
+    {
+        $db = Firebase::database();
+        $turno = $db->getReference('turnos/' . auth()->id() . '/' . $id)->getValue();
+
+        if (!$turno) {
+            return redirect('/turnos')->with('error', 'Turno no encontrado.');
+        }
+
+        return response(CalendarioTurno::ics($turno, $id), 200, [
+            'Content-Type' => 'text/calendar; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="turno-petcare.ics"',
+        ]);
     }
 }
