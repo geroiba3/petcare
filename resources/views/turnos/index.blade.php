@@ -3,7 +3,10 @@
 @section('content')
 
     <div class="d-flex justify-content-between align-items-center mb-5">
-        <h2 class="fw-bold">Mis turnos</h2>
+        <div class="d-flex align-items-center">
+            <a href="/dashboard" class="text-muted text-decoration-none me-3">← Volver</a>
+            <h2 class="fw-bold mb-0">Mis turnos</h2>
+        </div>
         <a href="/turnos/crear" class="btn btn-petcare">{{ auth()->user()->isVet() ? '+ Agendar turno' : '+ Sacar turno' }}</a>
     </div>
 

@@ -3,7 +3,10 @@
 @section('content')
  
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-        <h2 class="fw-bold mb-0">💬 Foro de la comunidad</h2>
+        <div class="d-flex align-items-center">
+            <a href="/dashboard" class="text-muted text-decoration-none me-3">← Volver</a>
+            <h2 class="fw-bold mb-0">💬 Foro de la comunidad</h2>
+        </div>
         <a href="{{ route('foro.create', ['categoria' => $categoria]) }}" class="btn btn-petcare">+ Nuevo tema</a>
     </div>
  
