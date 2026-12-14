@@ -7,7 +7,7 @@ Proyecto de tesis de **Ailén Barbagiovanni** y **Geronimo Ibañez** — Escuela
 | | |
 |---|---|
 | 🌐 Web en producción | https://petcare-gnqq.onrender.com/ |
-| 📱 App móvil (repositorio) | https://github.com/geroiba3/petcare-mobile |
+| 📱 App móvil (repositorio) | https://github.com/geroiba3/petcare-mobile-app |
 | 💻 Este repositorio | https://github.com/geroiba3/petcare |
 
 > La web está alojada en el plan gratuito de Render: si estuvo un rato sin uso, **la primera carga puede tardar hasta 1 minuto** en despertar.
