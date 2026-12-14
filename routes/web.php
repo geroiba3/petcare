@@ -113,3 +113,13 @@ Route::put('/perfil/horario', [UsuarioController::class, 'guardarHorario'])->nam
 
 Route::get('/auth/google', [GoogleController::class, 'redirect'])->name('google.redirect');
 Route::get('/auth/google/callback', [GoogleController::class, 'callback'])->name('google.callback');
+
+// Disparador de recordatorios para un servicio externo de cron (Render gratis no trae scheduler).
+// Uso: GET /tareas/recordatorios?token=<CRON_TOKEN>
+Route::get('/tareas/recordatorios', function (\Illuminate\Http\Request $request) {
+    $token = (string) config('services.cron_token');
+    if ($token === '' || !hash_equals($token, (string) $request->query('token'))) {
+        abort(404);
+    }
+    return response()->json(\App\Services\Recordatorios::enviarPendientes());
+})->name('tareas.recordatorios');

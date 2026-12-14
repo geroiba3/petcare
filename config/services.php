@@ -43,4 +43,8 @@ return [
 'disqus' => [
     'shortname' => env('DISQUS_SHORTNAME'),
 ],
+
+    // Clave del disparador de recordatorios (/tareas/recordatorios?token=...).
+    'cron_token' => env('CRON_TOKEN'),
+
 ];

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\CalendarioTurno;
+use App\Services\Recordatorios;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Kreait\Laravel\Firebase\Facades\Firebase;
@@ -217,6 +218,9 @@ class TurnoController extends Controller
         $turno['turno_id_local'] = $turnoId;
         $db->getReference('turnos_pendientes/' . $turnoId)->set($turno);
         $db->getReference('agenda/' . $data['vet_id'] . '/' . $data['fecha'] . '/' . $this->horaKey($data['hora']))->set($turnoId);
+
+        // Correo de confirmación al dueño (si falla, el turno igual queda reservado).
+        Recordatorios::turnoAgendado($turno, $turnoId);
 
         if ((string) auth()->id() !== (string) $userId) {
             return redirect('/veterinario')->with('success', '¡Turno agendado! Lo ves en tu agenda.');
