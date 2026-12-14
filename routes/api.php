@@ -21,6 +21,15 @@ Route::middleware('firebase.token')->group(function () {
     Route::put('/perfil', [\App\Http\Controllers\Api\PerfilApiController::class, 'update']);
     Route::post('/perfil/password', [\App\Http\Controllers\Api\PerfilApiController::class, 'cambiarPassword']);
     Route::delete('/turnos/{id}', [\App\Http\Controllers\Api\TurnoApiController::class, 'destroy']);
+
+    // Foro de la comunidad.
+    Route::get('/foro/categorias', [\App\Http\Controllers\Api\ForoApiController::class, 'categorias']);
+    Route::get('/foro', [\App\Http\Controllers\Api\ForoApiController::class, 'index']);
+    Route::post('/foro', [\App\Http\Controllers\Api\ForoApiController::class, 'store']);
+    Route::get('/foro/{categoria}/{postId}', [\App\Http\Controllers\Api\ForoApiController::class, 'show']);
+    Route::post('/foro/{categoria}/{postId}/responder', [\App\Http\Controllers\Api\ForoApiController::class, 'responder']);
+    Route::delete('/foro/{categoria}/{postId}', [\App\Http\Controllers\Api\ForoApiController::class, 'destroyPost']);
+    Route::delete('/foro/{categoria}/{postId}/respuesta/{respuestaId}', [\App\Http\Controllers\Api\ForoApiController::class, 'destroyRespuesta']);
 });
 
 // Panel del veterinario.
