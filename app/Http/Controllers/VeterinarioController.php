@@ -236,6 +236,77 @@ class VeterinarioController extends Controller
     /**
      * Exporta a PDF el historial de una mascota (solo veterinarios).
      */
+    /** Formulario para que el veterinario agregue un registro al historial de uno de sus pacientes. */
+    public function crearRegistro($userId, $mascotaId)
+    {
+        if (!auth()->user()->isVet()) {
+            return redirect('/dashboard')->with('error', 'No tenés permisos para acceder a esta sección.');
+        }
+
+        $db = Firebase::database();
+        if (!$this->esPacienteDelVeterinario($db, $userId, $mascotaId)) {
+            return redirect()->route('veterinario.buscar')->with('error', 'Solo podés cargar registros a las mascotas que atendés.');
+        }
+
+        $mascota = $db->getReference('mascotas/' . $userId . '/' . $mascotaId)->getValue();
+        if (!$mascota) {
+            return redirect()->route('veterinario.buscar')->with('error', 'Mascota no encontrada.');
+        }
+
+        return view('veterinario.registro', [
+            'mascota' => $mascota,
+            'mascotaId' => $mascotaId,
+            'userId' => $userId,
+        ]);
+    }
+
+    public function guardarRegistro(Request $request, $userId, $mascotaId)
+    {
+        if (!auth()->user()->isVet()) {
+            return redirect('/dashboard')->with('error', 'No tenés permisos para acceder a esta sección.');
+        }
+
+        $db = Firebase::database();
+        if (!$this->esPacienteDelVeterinario($db, $userId, $mascotaId)) {
+            return redirect()->route('veterinario.buscar')->with('error', 'Solo podés cargar registros a las mascotas que atendés.');
+        }
+
+        $data = $request->validate([
+            'tipo' => 'required|in:vacuna,enfermedad,tratamiento,desparasitacion,consulta',
+            'nombre' => 'required|string|max:255',
+            'fecha' => 'required|date|before_or_equal:today',
+            'proximo_vencimiento' => 'nullable|date|after_or_equal:fecha',
+            'descripcion' => 'nullable|string|max:500',
+        ], [
+            'tipo.required' => 'Elegí el tipo de registro.',
+            'nombre.required' => 'Escribí el nombre del registro.',
+            'fecha.required' => 'Indicá la fecha.',
+            'fecha.before_or_equal' => 'La fecha no puede ser futura.',
+            'proximo_vencimiento.after_or_equal' => 'El próximo vencimiento no puede ser anterior a la fecha del registro.',
+        ]);
+
+        $veterinariaNombre = null;
+        $miVeterinariaId = $db->getReference('usuarios/' . auth()->id() . '/veterinaria_id')->getValue();
+        if ($miVeterinariaId) {
+            $veterinariaNombre = $db->getReference('veterinarias/' . $miVeterinariaId . '/nombre')->getValue();
+        }
+
+        $db->getReference('historial/' . $userId . '/' . $mascotaId)->push([
+            'tipo' => $data['tipo'],
+            'nombre' => trim($data['nombre']),
+            'fecha' => $data['fecha'],
+            'proximo_vencimiento' => $data['proximo_vencimiento'] ?? null,
+            'descripcion' => $data['descripcion'] ?? '',
+            'creado_por' => 'veterinario',
+            'veterinario_nombre' => auth()->user()->name,
+            'veterinaria_nombre' => $veterinariaNombre,
+            'created_at' => now()->toDateTimeString(),
+        ]);
+
+        return redirect()->route('veterinario.historial', ['userId' => $userId, 'mascotaId' => $mascotaId])
+            ->with('success', '¡Registro agregado al historial!');
+    }
+
     public function historialPdf($userId, $mascotaId)
     {
         if (!auth()->user()->isVet()) {

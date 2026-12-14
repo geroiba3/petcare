@@ -7,8 +7,15 @@
             <a href="{{ route('veterinario.buscar') }}" class="text-muted text-decoration-none me-3">← Volver a la búsqueda</a>
             <h2 class="fw-bold mb-0">Historial de {{ $mascota['nombre'] }}</h2>
         </div>
-        <a href="{{ route('veterinario.historial.pdf', ['userId' => $userId, 'mascotaId' => $mascotaId]) }}" class="btn btn-outline-petcare">⬇ Exportar PDF</a>
+        <div class="d-flex gap-2">
+            <a href="{{ route('veterinario.registro.crear', ['userId' => $userId, 'mascotaId' => $mascotaId]) }}" class="btn btn-petcare">+ Agregar registro</a>
+            <a href="{{ route('veterinario.historial.pdf', ['userId' => $userId, 'mascotaId' => $mascotaId]) }}" class="btn btn-outline-petcare">⬇ Exportar PDF</a>
+        </div>
     </div>
+
+    @if(session('success'))
+        <div class="alert alert-success">{{ session('success') }}</div>
+    @endif
 
     <div class="d-flex align-items-center gap-3 mb-4">
         @if(!empty($mascota['foto']))

@@ -42,6 +42,7 @@ Route::middleware(['firebase.token', 'solo.vet'])->prefix('vet')->group(function
     Route::get('/pacientes', [$c, 'pacientes']);
     Route::get('/pacientes/{duenoId}/{mascotaId}/historial', [$c, 'historialPaciente']);
     Route::get('/pacientes/{duenoId}/{mascotaId}/historial/pdf-link', [$c, 'pdfLinkPaciente']);
+    Route::post('/pacientes/{duenoId}/{mascotaId}/historial', [$c, 'agregarRegistroPaciente']);
     Route::get('/mascotas', [$c, 'mascotas']);
     Route::post('/turnos', [$c, 'agendarParaPaciente']);
     Route::get('/horario', [$c, 'horario']);

@@ -166,6 +166,56 @@ class VetApiController extends Controller
         ]);
     }
 
+    /** Agrega un registro al historial de un paciente (mascota que el veterinario atiende). */
+    public function agregarRegistroPaciente(Request $request, string $duenoId, string $mascotaId)
+    {
+        if (!$this->esPaciente($request, $duenoId, $mascotaId)) {
+            return response()->json(['message' => 'Solo podés cargar registros a las mascotas que atendés.'], 403);
+        }
+
+        $db = Firebase::database();
+        if (!is_array($db->getReference('mascotas/' . $duenoId . '/' . $mascotaId)->getValue())) {
+            return response()->json(['message' => 'Mascota no encontrada.'], 404);
+        }
+
+        $data = $request->validate([
+            'tipo' => 'required|in:vacuna,enfermedad,tratamiento,desparasitacion,consulta',
+            'nombre' => 'required|string|max:255',
+            'fecha' => 'required|date_format:Y-m-d|before_or_equal:today',
+            'proximo_vencimiento' => 'nullable|date_format:Y-m-d|after_or_equal:fecha',
+            'descripcion' => 'nullable|string|max:500',
+        ], [
+            'tipo.required' => 'Elegí el tipo de registro.',
+            'nombre.required' => 'Escribí el nombre del registro.',
+            'fecha.required' => 'Indicá la fecha.',
+            'fecha.date_format' => 'La fecha debe tener el formato AAAA-MM-DD.',
+            'fecha.before_or_equal' => 'La fecha no puede ser futura.',
+            'proximo_vencimiento.date_format' => 'El próximo vencimiento debe tener el formato AAAA-MM-DD.',
+            'proximo_vencimiento.after_or_equal' => 'El próximo vencimiento no puede ser anterior a la fecha del registro.',
+        ]);
+
+        $usuario = $request->attributes->get('usuario');
+        $veterinariaNombre = null;
+        if (!empty($usuario['veterinaria_id'])) {
+            $v = $db->getReference('veterinarias/' . $usuario['veterinaria_id'])->getValue();
+            $veterinariaNombre = is_array($v) ? ($v['nombre'] ?? null) : null;
+        }
+
+        $ref = $db->getReference('historial/' . $duenoId . '/' . $mascotaId)->push([
+            'tipo' => $data['tipo'],
+            'nombre' => trim($data['nombre']),
+            'fecha' => $data['fecha'],
+            'proximo_vencimiento' => $data['proximo_vencimiento'] ?? null,
+            'descripcion' => $data['descripcion'] ?? '',
+            'creado_por' => 'veterinario',
+            'veterinario_nombre' => $usuario['name'] ?? '',
+            'veterinaria_nombre' => $veterinariaNombre,
+            'created_at' => now()->toDateTimeString(),
+        ]);
+
+        return response()->json(['id' => $ref->getKey(), 'message' => '¡Registro agregado al historial!'], 201);
+    }
+
     public function pdfLinkPaciente(Request $request, string $duenoId, string $mascotaId)
     {
         if (!$this->esPaciente($request, $duenoId, $mascotaId)) {

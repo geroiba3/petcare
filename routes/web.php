@@ -82,6 +82,8 @@ Route::get('/veterinario/buscar', [VeterinarioController::class, 'buscar'])->nam
 Route::get('/veterinario/mascotas/{userId}/{mascotaId}/historial', [VeterinarioController::class, 'historialMascota'])->name('veterinario.historial');
 Route::get('/mascotas/{mascotaId}/historial/pdf', [HistorialController::class, 'pdf'])->name('historial.pdf')->middleware('rol:user');
 Route::get('/mascotas/{mascotaId}/historial/{registroId}', [HistorialController::class, 'show'])->name('historial.show')->middleware('rol:user');
+Route::get('/veterinario/mascotas/{userId}/{mascotaId}/historial/nuevo', [VeterinarioController::class, 'crearRegistro'])->name('veterinario.registro.crear');
+Route::post('/veterinario/mascotas/{userId}/{mascotaId}/historial', [VeterinarioController::class, 'guardarRegistro'])->name('veterinario.registro.guardar');
 Route::get('/veterinario/mascotas/{userId}/{mascotaId}/historial/pdf', [VeterinarioController::class, 'historialPdf'])->name('veterinario.historial.pdf');
 Route::get('/veterinario/mascotas/{userId}/{mascotaId}/historial/{registroId}', [VeterinarioController::class, 'detalleRegistro'])->name('veterinario.historial.detalle');
 

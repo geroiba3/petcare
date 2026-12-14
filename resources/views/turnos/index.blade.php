@@ -39,7 +39,7 @@
                     $vencido = !$completado && \Carbon\Carbon::parse($turno['fecha'] . ' ' . $turno['hora'])->isPast();
                 @endphp
                 <div class="col-md-6">
-                    <div class="card card-petcare p-4">
+                    <div class="card card-petcare p-4 h-100 d-flex flex-column">
                         <div class="d-flex justify-content-between align-items-start mb-2">
                             <h5 class="fw-bold mb-0">🐾 {{ $turno['mascota_nombre'] }}</h5>
                             @if($completado)
@@ -54,6 +54,7 @@
                         <p class="text-muted mb-3">{{ $turno['motivo'] }}</p>
                         <p class="text-muted mb-1">🏥 {{ $turno['veterinaria_nombre'] ?? 'Sin especificar' }}</p>
                         @if(!$completado && !$vencido)
+                            <div class="mt-auto">
                             <div class="d-flex flex-wrap gap-2 mb-3">
                                 <a href="{{ \App\Services\CalendarioTurno::googleUrl($turno) }}" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm">📅 Agregar a Google Calendar</a>
                                 <a href="{{ route('turnos.calendario', $id) }}" class="btn btn-outline-secondary btn-sm">Descargar .ics</a>
@@ -63,6 +64,7 @@
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-outline-danger btn-sm">Cancelar turno</button>
                             </form>
+                            </div>
                         @endif
                     </div>
                 </div>
