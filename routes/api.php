@@ -22,6 +22,19 @@ Route::middleware('firebase.token')->group(function () {
     Route::delete('/turnos/{id}', [\App\Http\Controllers\Api\TurnoApiController::class, 'destroy']);
 });
 
+// Panel del veterinario.
+Route::middleware(['firebase.token', 'solo.vet'])->prefix('vet')->group(function () {
+    $c = \App\Http\Controllers\Api\VetApiController::class;
+    Route::get('/agenda', [$c, 'agenda']);
+    Route::get('/turnos/{id}', [$c, 'turno']);
+    Route::post('/turnos/{id}/completar', [$c, 'completar']);
+    Route::get('/pacientes', [$c, 'pacientes']);
+    Route::get('/pacientes/{duenoId}/{mascotaId}/historial', [$c, 'historialPaciente']);
+    Route::get('/pacientes/{duenoId}/{mascotaId}/historial/pdf-link', [$c, 'pdfLinkPaciente']);
+    Route::get('/horario', [$c, 'horario']);
+    Route::put('/horario', [$c, 'guardarHorario']);
+});
+
 // Descarga del PDF del historial: link firmado y temporal, generado por pdf-link.
 Route::get('/descargas/historial/{uid}/{mascota}', [\App\Http\Controllers\Api\MascotaApiController::class, 'pdf'])
     ->middleware('signed')

@@ -24,7 +24,14 @@ class MascotaApiController extends Controller
             return response()->json(['message' => 'Mascota no encontrada.'], 404);
         }
 
-        $registros = $db->getReference('historial/' . $uid . '/' . $id)->getValue() ?? [];
+        $lista = self::listaRegistros($db->getReference('historial/' . $uid . '/' . $id)->getValue() ?? []);
+
+        return response()->json(['mascota' => ['nombre' => $mascota['nombre'] ?? ''], 'registros' => $lista]);
+    }
+
+    /** Registros del historial listos para mostrar (sin adjuntos), del más nuevo al más viejo. */
+    public static function listaRegistros(array $registros): array
+    {
         $lista = [];
         foreach ($registros as $registroId => $r) {
             if (!is_array($r)) {
@@ -45,7 +52,7 @@ class MascotaApiController extends Controller
         }
         usort($lista, fn($a, $b) => strcmp($b['fecha'], $a['fecha']));
 
-        return response()->json(['mascota' => ['nombre' => $mascota['nombre'] ?? ''], 'registros' => $lista]);
+        return $lista;
     }
 
     /** Agrega un registro al historial (lo carga el dueño, igual que en la web). */
