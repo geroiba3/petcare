@@ -8,6 +8,8 @@ use Kreait\Laravel\Firebase\Facades\Firebase;
 
 class VeterinariaController extends Controller
 {
+    use \App\Http\Controllers\Concerns\ValidaVeterinariaDuplicada;
+
     /**
      * Display a listing of the resource.
      */
@@ -115,37 +117,5 @@ class VeterinariaController extends Controller
         $db->getReference('veterinarias/' . $id)->remove();
 
         return redirect()->route('admin.veterinarias.index')->with('success', 'Veterinaria eliminada.');
-    }
-
-    /**
-     * Indica si ya hay una veterinaria con el mismo nombre y dirección.
-     * Se compara sin distinguir mayúsculas, tildes ni espacios repetidos
-     * ("Vet  Patitas" y "vet patitas" cuentan como la misma).
-     */
-    private function existeDuplicada($db, string $nombre, string $direccion, ?string $excluirId = null): bool
-    {
-        $nombreNuevo = $this->normalizar($nombre);
-        $direccionNueva = $this->normalizar($direccion);
-
-        foreach ($db->getReference('veterinarias')->getValue() ?? [] as $id => $v) {
-            if (!is_array($v) || (string) $id === (string) $excluirId) {
-                continue;
-            }
-            if ($this->normalizar($v['nombre'] ?? '') === $nombreNuevo
-                && $this->normalizar($v['direccion'] ?? '') === $direccionNueva) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private function normalizar(string $texto): string
-    {
-        $texto = \Illuminate\Support\Str::ascii($texto);
-        $texto = mb_strtolower($texto);
-        $texto = preg_replace('/[^a-z0-9]+/', ' ', $texto);
-
-        return trim($texto);
     }
 }

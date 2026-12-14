@@ -51,31 +51,31 @@ Route::put('/perfil', [UsuarioController::class, 'update'])->name('perfil.update
 Route::post('/perfil/password', [UsuarioController::class, 'cambiarPassword'])->name('perfil.password');
 
 
-Route::get('/mascotas', [MascotaController::class, 'index'])->name('mascotas');
-Route::get('/mascotas/crear', [MascotaController::class, 'create'])->name('mascotas.crear');
-Route::post('/mascotas', [MascotaController::class, 'store'])->name('mascotas.store');
-Route::get('/mascotas/{id}/editar', [MascotaController::class, 'edit'])->name('mascotas.editar');
-Route::put('/mascotas/{id}', [MascotaController::class, 'update'])->name('mascotas.update');
-Route::delete('/mascotas/{id}', [MascotaController::class, 'destroy'])->name('mascotas.destroy');
+Route::get('/mascotas', [MascotaController::class, 'index'])->name('mascotas')->middleware('rol:user');
+Route::get('/mascotas/crear', [MascotaController::class, 'create'])->name('mascotas.crear')->middleware('rol:user');
+Route::post('/mascotas', [MascotaController::class, 'store'])->name('mascotas.store')->middleware('rol:user');
+Route::get('/mascotas/{id}/editar', [MascotaController::class, 'edit'])->name('mascotas.editar')->middleware('rol:user');
+Route::put('/mascotas/{id}', [MascotaController::class, 'update'])->name('mascotas.update')->middleware('rol:user');
+Route::delete('/mascotas/{id}', [MascotaController::class, 'destroy'])->name('mascotas.destroy')->middleware('rol:user');
 
 
-Route::get('/turnos', [TurnoController::class, 'index'])->name('turnos');
-Route::get('/turnos/crear', [TurnoController::class, 'create'])->name('turnos.crear');
-Route::post('/turnos', [TurnoController::class, 'store'])->name('turnos.store');
-Route::delete('/turnos/{id}', [TurnoController::class, 'destroy'])->name('turnos.destroy');
-Route::get('/turnos/{id}/calendario', [TurnoController::class, 'calendario'])->name('turnos.calendario');
+Route::get('/turnos', [TurnoController::class, 'index'])->name('turnos')->middleware('rol:user');
+Route::get('/turnos/crear', [TurnoController::class, 'create'])->name('turnos.crear')->middleware('rol:user,vet');
+Route::post('/turnos', [TurnoController::class, 'store'])->name('turnos.store')->middleware('rol:user,vet');
+Route::delete('/turnos/{id}', [TurnoController::class, 'destroy'])->name('turnos.destroy')->middleware('rol:user');
+Route::get('/turnos/{id}/calendario', [TurnoController::class, 'calendario'])->name('turnos.calendario')->middleware('rol:user');
 
-Route::get('/mascotas/{mascotaId}/historial', [HistorialController::class, 'index'])->name('historial.index');
-Route::get('/historial/{mascotaId}/crear', [HistorialController::class, 'create'])->name('historial.create');
-Route::post('/historial/{mascotaId}', [HistorialController::class, 'store'])->name('historial.store');
+Route::get('/mascotas/{mascotaId}/historial', [HistorialController::class, 'index'])->name('historial.index')->middleware('rol:user');
+Route::get('/historial/{mascotaId}/crear', [HistorialController::class, 'create'])->name('historial.create')->middleware('rol:user');
+Route::post('/historial/{mascotaId}', [HistorialController::class, 'store'])->name('historial.store')->middleware('rol:user');
 
 Route::get('/veterinario', [VeterinarioController::class, 'index'])->name('veterinario.index');
 Route::get('/veterinario/turnos/{turnoId}/completar', [VeterinarioController::class, 'completar'])->name('veterinario.completar');
 Route::post('/veterinario/turnos/{turnoId}/completar', [VeterinarioController::class, 'guardarConsulta'])->name('veterinario.guardar');
 Route::get('/veterinario/buscar', [VeterinarioController::class, 'buscar'])->name('veterinario.buscar');
 Route::get('/veterinario/mascotas/{userId}/{mascotaId}/historial', [VeterinarioController::class, 'historialMascota'])->name('veterinario.historial');
-Route::get('/mascotas/{mascotaId}/historial/pdf', [HistorialController::class, 'pdf'])->name('historial.pdf');
-Route::get('/mascotas/{mascotaId}/historial/{registroId}', [HistorialController::class, 'show'])->name('historial.show');
+Route::get('/mascotas/{mascotaId}/historial/pdf', [HistorialController::class, 'pdf'])->name('historial.pdf')->middleware('rol:user');
+Route::get('/mascotas/{mascotaId}/historial/{registroId}', [HistorialController::class, 'show'])->name('historial.show')->middleware('rol:user');
 Route::get('/veterinario/mascotas/{userId}/{mascotaId}/historial/pdf', [VeterinarioController::class, 'historialPdf'])->name('veterinario.historial.pdf');
 Route::get('/veterinario/mascotas/{userId}/{mascotaId}/historial/{registroId}', [VeterinarioController::class, 'detalleRegistro'])->name('veterinario.historial.detalle');
 
@@ -112,6 +112,7 @@ Route::put('/perfil/horario', [UsuarioController::class, 'guardarHorario'])->nam
 });
 
 Route::get('/auth/google', [GoogleController::class, 'redirect'])->name('google.redirect');
+Route::get('/auth/google/app', [GoogleController::class, 'redirectApp'])->name('google.redirect.app');
 Route::get('/auth/google/callback', [GoogleController::class, 'callback'])->name('google.callback');
 
 // Disparador de recordatorios para un servicio externo de cron (Render gratis no trae scheduler).

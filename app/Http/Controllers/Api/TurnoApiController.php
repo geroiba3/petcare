@@ -58,7 +58,7 @@ class TurnoApiController extends Controller
         return response()->json($this->horariosLibres($data['vet_id'], $data['fecha']));
     }
 
-    private function horariosLibres(string $vetId, string $fecha): array
+    public function horariosLibres(string $vetId, string $fecha): array
     {
         $hoy = Carbon::now('America/Argentina/Buenos_Aires')->startOfDay();
         if (Carbon::parse($fecha, 'America/Argentina/Buenos_Aires')->startOfDay()->lt($hoy)) {

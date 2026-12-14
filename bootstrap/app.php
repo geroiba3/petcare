@@ -18,8 +18,10 @@ return Application::configure(basePath: dirname(__DIR__))
     }
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
+            'rol' => \App\Http\Middleware\RolMiddleware::class,
             'firebase.token' => \App\Http\Middleware\FirebaseTokenAuth::class,
             'solo.vet' => \App\Http\Middleware\SoloVeterinario::class,
+            'solo.admin' => \App\Http\Middleware\SoloAdmin::class,
         ]);
      })
     ->withExceptions(function (Exceptions $exceptions): void {

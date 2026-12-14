@@ -5,7 +5,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/ping', function () {
     return response()->json(['status' => 'ok']);
 });
-Route::post('/login', [\App\Http\Controllers\Api\AuthApiController::class, 'login']);
+Route::post('/login', [\App\Http\Controllers\Api\AuthApiController::class, 'login'])->middleware('throttle:20,1');
+Route::post('/register', [\App\Http\Controllers\Api\AuthApiController::class, 'register'])->middleware('throttle:10,1');
 
 // Rutas que requieren sesión de la app móvil (Authorization: Bearer <ID token de Firebase>).
 Route::middleware('firebase.token')->group(function () {
@@ -31,8 +32,23 @@ Route::middleware(['firebase.token', 'solo.vet'])->prefix('vet')->group(function
     Route::get('/pacientes', [$c, 'pacientes']);
     Route::get('/pacientes/{duenoId}/{mascotaId}/historial', [$c, 'historialPaciente']);
     Route::get('/pacientes/{duenoId}/{mascotaId}/historial/pdf-link', [$c, 'pdfLinkPaciente']);
+    Route::get('/mascotas', [$c, 'mascotas']);
+    Route::post('/turnos', [$c, 'agendarParaPaciente']);
     Route::get('/horario', [$c, 'horario']);
     Route::put('/horario', [$c, 'guardarHorario']);
+});
+
+// Panel de administración.
+Route::middleware(['firebase.token', 'solo.admin'])->prefix('admin')->group(function () {
+    $c = \App\Http\Controllers\Api\AdminApiController::class;
+    Route::get('/resumen', [$c, 'resumen']);
+    Route::get('/usuarios', [$c, 'usuarios']);
+    Route::put('/usuarios/{id}/rol', [$c, 'cambiarRol']);
+    Route::put('/usuarios/{id}/activo', [$c, 'alternarActivo']);
+    Route::put('/usuarios/{id}/veterinaria', [$c, 'asignarVeterinaria']);
+    Route::post('/veterinarias', [$c, 'crearVeterinaria']);
+    Route::put('/veterinarias/{id}', [$c, 'editarVeterinaria']);
+    Route::delete('/veterinarias/{id}', [$c, 'eliminarVeterinaria']);
 });
 
 // Descarga del PDF del historial: link firmado y temporal, generado por pdf-link.

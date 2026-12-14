@@ -177,6 +177,104 @@ class VetApiController extends Controller
         ]);
     }
 
+    /** Mascotas activas de todos los dueños (para agendar un turno). Se busca por mascota o dueño. */
+    public function mascotas(Request $request)
+    {
+        $q = trim((string) $request->query('q', ''));
+        if (mb_strlen($q) < 2) {
+            return response()->json([]);
+        }
+
+        $db = Firebase::database();
+        $usuarios = $db->getReference('usuarios')->getValue() ?? [];
+        $resultado = [];
+
+        foreach ($db->getReference('mascotas')->getValue() ?? [] as $duenoId => $suyas) {
+            $dueno = $usuarios[$duenoId] ?? null;
+            if (!is_array($suyas) || !is_array($dueno) || ($dueno['activo'] ?? true) === false) {
+                continue;
+            }
+            $coincideDueno = stripos($dueno['name'] ?? '', $q) !== false;
+            foreach ($suyas as $mascotaId => $m) {
+                if (!is_array($m) || ($m['activo'] ?? true) === false) {
+                    continue;
+                }
+                if ($coincideDueno || stripos($m['nombre'] ?? '', $q) !== false) {
+                    $resultado[] = [
+                        'usuario_id' => (string) $duenoId,
+                        'mascota_id' => (string) $mascotaId,
+                        'mascota_nombre' => $m['nombre'] ?? '',
+                        'especie' => $m['especie'] ?? '',
+                        'dueno_nombre' => $dueno['name'] ?? '',
+                    ];
+                }
+                if (count($resultado) >= 30) {
+                    break 2;
+                }
+            }
+        }
+
+        return response()->json($resultado);
+    }
+
+    /** El veterinario agenda un turno, en su propia agenda, para la mascota de un paciente. */
+    public function agendarParaPaciente(Request $request)
+    {
+        $data = $request->validate([
+            'dueno_id' => 'required|string',
+            'mascota_id' => 'required|string',
+            'fecha' => 'required|date_format:Y-m-d',
+            'hora' => 'required|date_format:H:i',
+            'motivo' => 'required|string|max:255',
+        ]);
+
+        $db = Firebase::database();
+        $vetId = $request->attributes->get('uid');
+        $vet = $request->attributes->get('usuario');
+
+        $veterinariaId = $vet['veterinaria_id'] ?? null;
+        $veterinaria = $veterinariaId ? $db->getReference('veterinarias/' . $veterinariaId)->getValue() : null;
+        if (!is_array($veterinaria)) {
+            return response()->json(['message' => 'Todavía no tenés una veterinaria asignada. Pedile al administrador que te asigne una.'], 422);
+        }
+
+        $dueno = $db->getReference('usuarios/' . $data['dueno_id'])->getValue();
+        $mascota = $db->getReference('mascotas/' . $data['dueno_id'] . '/' . $data['mascota_id'])->getValue();
+        if (!is_array($dueno) || ($dueno['activo'] ?? true) === false || !is_array($mascota) || ($mascota['activo'] ?? true) === false) {
+            return response()->json(['message' => 'La mascota seleccionada no existe.'], 422);
+        }
+
+        if (!in_array($data['hora'], app(TurnoApiController::class)->horariosLibres($vetId, $data['fecha']), true)) {
+            return response()->json(['message' => 'Ese horario no está disponible. Elegí otro.'], 409);
+        }
+
+        $turno = [
+            'mascota_id' => $data['mascota_id'],
+            'mascota_nombre' => $mascota['nombre'] ?? '',
+            'veterinaria_id' => (string) $veterinariaId,
+            'veterinaria_nombre' => $veterinaria['nombre'] ?? '',
+            'vet_id' => $vetId,
+            'fecha' => $data['fecha'],
+            'hora' => $data['hora'],
+            'motivo' => $data['motivo'],
+            'estado' => 'pendiente',
+            'usuario_id' => $data['dueno_id'],
+            'usuario_nombre' => $dueno['name'] ?? '',
+            'agendado_por' => $vetId,
+            'created_at' => now()->toDateTimeString(),
+        ];
+
+        $ref = $db->getReference('turnos/' . $data['dueno_id'])->push($turno);
+        $turnoId = $ref->getKey();
+        $turno['turno_id_local'] = $turnoId;
+        $db->getReference('turnos_pendientes/' . $turnoId)->set($turno);
+        $db->getReference('agenda/' . $vetId . '/' . $data['fecha'] . '/' . str_replace(':', '-', $data['hora']))->set($turnoId);
+
+        \App\Services\Recordatorios::turnoAgendado($turno, $turnoId);
+
+        return response()->json(['id' => $turnoId, 'message' => '¡Turno agendado! Lo ves en tu agenda.'], 201);
+    }
+
     public function horario(Request $request)
     {
         return response()->json(

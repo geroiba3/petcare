@@ -33,4 +33,39 @@ class AuthApiController extends Controller
 
         return response()->json(['token' => $customToken->toString()]);
     }
+
+    /** Registro de usuarios nuevos (siempre con rol "user"), igual que la web. */
+    public function register(Request $request)
+    {
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255',
+            'password' => 'required|string|min:8|confirmed',
+        ], [
+            'name.required' => 'Escribí tu nombre.',
+            'email.required' => 'Escribí tu email.',
+            'email.email' => 'El email no es válido.',
+            'password.required' => 'Escribí una contraseña.',
+            'password.min' => 'La contraseña debe tener al menos 8 caracteres.',
+            'password.confirmed' => 'La confirmación no coincide con la contraseña.',
+        ]);
+
+        $db = Firebase::database();
+        foreach ($db->getReference('usuarios')->getValue() ?? [] as $otro) {
+            if (is_array($otro) && mb_strtolower($otro['email'] ?? '') === mb_strtolower($data['email'])) {
+                return response()->json(['message' => 'Ese email ya está en uso.'], 422);
+            }
+        }
+
+        $ref = $db->getReference('usuarios')->push([
+            'name' => trim($data['name']),
+            'email' => trim($data['email']),
+            'password' => \Illuminate\Support\Facades\Hash::make($data['password']),
+            'role' => 'user',
+            'activo' => true,
+            'created_at' => now()->toDateTimeString(),
+        ]);
+
+        return response()->json(['id' => $ref->getKey(), 'message' => '¡Cuenta creada! Ya podés iniciar sesión.'], 201);
+    }
 }

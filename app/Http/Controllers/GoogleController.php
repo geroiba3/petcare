@@ -16,6 +16,30 @@ class GoogleController extends Controller
         return Socialite::driver('google')->redirect();
     }
 
+    /**
+     * Inicio de sesión con Google desde la app móvil.
+     * La app abre esta dirección en el navegador con ?redirect=<dirección de la app> y,
+     * al terminar, Google vuelve al mismo callback de la web (state = "app:<redirect>").
+     */
+    public function redirectApp(\Illuminate\Http\Request $request)
+    {
+        $redirect = (string) $request->query('redirect', '');
+        if (!$this->redirectAppValido($redirect)) {
+            abort(400, 'Dirección de retorno no permitida.');
+        }
+
+        return Socialite::driver('google')
+            ->stateless()
+            ->with(['state' => 'app:' . rtrim(strtr(base64_encode($redirect), '+/', '-_'), '=')])
+            ->redirect();
+    }
+
+    /** Solo se devuelve el token a la app de PetCare (o a Expo Go / localhost durante el desarrollo). */
+    private function redirectAppValido(string $redirect): bool
+    {
+        return (bool) preg_match('#^(petcaremobile://|exp://|exps://|http://localhost:\d+)#', $redirect);
+    }
+
     public function callback()
     {
         $googleUser = Socialite::driver('google')->stateless()->user();
@@ -47,6 +71,22 @@ class GoogleController extends Controller
             ]);
             $id = $ref->getKey();
             $user = new FirebaseUser($id, $db->getReference('usuarios/' . $id)->getValue());
+        }
+
+        // Si el inicio de sesión vino de la app, se le devuelve un token de Firebase en vez de abrir sesión web.
+        $state = (string) request('state', '');
+        if (str_starts_with($state, 'app:')) {
+            $redirect = (string) base64_decode(strtr(substr($state, 4), '-_', '+/'));
+            if (!$this->redirectAppValido($redirect)) {
+                abort(400, 'Dirección de retorno no permitida.');
+            }
+            $separador = str_contains($redirect, '?') ? '&' : '?';
+            if (!$user->activo) {
+                return redirect()->away($redirect . $separador . 'error=inactivo');
+            }
+            $token = Firebase::auth()->createCustomToken($user->getAuthIdentifier())->toString();
+
+            return redirect()->away($redirect . $separador . 'token=' . $token);
         }
 
         if (!$user->activo) {
