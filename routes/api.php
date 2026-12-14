@@ -7,6 +7,7 @@ Route::get('/ping', function () {
 });
 Route::post('/login', [\App\Http\Controllers\Api\AuthApiController::class, 'login'])->middleware('throttle:20,1');
 Route::post('/register', [\App\Http\Controllers\Api\AuthApiController::class, 'register'])->middleware('throttle:10,1');
+Route::post('/olvide-password', [\App\Http\Controllers\Api\AuthApiController::class, 'olvidePassword'])->middleware('throttle:5,1');
 
 // Rutas que requieren sesión de la app móvil (Authorization: Bearer <ID token de Firebase>).
 Route::middleware('firebase.token')->group(function () {

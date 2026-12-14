@@ -36,6 +36,12 @@ Route::get('/register', function () {
     return view('auth.register');
 })->name('register');
 
+// Recuperación de contraseña por correo.
+Route::get('/olvide-password', [\App\Http\Controllers\RecuperarPasswordController::class, 'formulario'])->name('password.olvide');
+Route::post('/olvide-password', [\App\Http\Controllers\RecuperarPasswordController::class, 'enviar'])->middleware('throttle:5,1')->name('password.olvide.enviar');
+Route::get('/restablecer-password', [\App\Http\Controllers\RecuperarPasswordController::class, 'formularioRestablecer'])->name('password.restablecer');
+Route::post('/restablecer-password', [\App\Http\Controllers\RecuperarPasswordController::class, 'restablecer'])->middleware('throttle:10,1')->name('password.restablecer.guardar');
+
 Route::post('/logout', function () {
     Auth::logout();
     return redirect('/');

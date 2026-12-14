@@ -88,11 +88,23 @@ class TurnoApiController extends Controller
             'fecha' => 'required|date_format:Y-m-d',
             'hora' => 'required|date_format:H:i',
             'motivo' => 'required|string|max:255',
+            'reprogramar_id' => 'nullable|string',
         ]);
 
         $uid = $request->attributes->get('uid');
         $usuario = $request->attributes->get('usuario');
         $db = Firebase::database();
+
+        // Reprogramar: el turno anterior tiene que ser del usuario, estar pendiente y no haber pasado.
+        $turnoAnterior = null;
+        if (!empty($data['reprogramar_id'])) {
+            $turnoAnterior = $db->getReference('turnos/' . $uid . '/' . $data['reprogramar_id'])->getValue();
+            if (!is_array($turnoAnterior)
+                || ($turnoAnterior['estado'] ?? '') !== 'pendiente'
+                || Carbon::parse(($turnoAnterior['fecha'] ?? '') . ' ' . ($turnoAnterior['hora'] ?? ''), 'America/Argentina/Buenos_Aires')->isPast()) {
+                return response()->json(['message' => 'El turno que querés reprogramar ya no se puede modificar.'], 422);
+            }
+        }
 
         $mascota = $db->getReference('mascotas/' . $uid . '/' . $data['mascota_id'])->getValue();
         if (!is_array($mascota) || ($mascota['activo'] ?? true) === false) {
@@ -134,9 +146,19 @@ class TurnoApiController extends Controller
         $db->getReference('turnos_pendientes/' . $turnoId)->set($turno);
         $db->getReference('agenda/' . $data['vet_id'] . '/' . $data['fecha'] . '/' . $this->horaKey($data['hora']))->set($turnoId);
 
+        // El turno nuevo ya quedó guardado: recién ahora se libera el anterior.
+        if ($turnoAnterior) {
+            $idAnterior = $data['reprogramar_id'];
+            if (!empty($turnoAnterior['vet_id'])) {
+                $db->getReference('agenda/' . $turnoAnterior['vet_id'] . '/' . $turnoAnterior['fecha'] . '/' . $this->horaKey($turnoAnterior['hora']))->remove();
+            }
+            $db->getReference('turnos_pendientes/' . $idAnterior)->remove();
+            $db->getReference('turnos/' . $uid . '/' . $idAnterior)->remove();
+        }
+
         Recordatorios::turnoAgendado($turno, $turnoId);
 
-        return response()->json(['id' => $turnoId, 'message' => '¡Turno reservado!'], 201);
+        return response()->json(['id' => $turnoId, 'message' => $turnoAnterior ? '¡Turno reprogramado!' : '¡Turno reservado!'], 201);
     }
 
     public function destroy(Request $request, string $id)

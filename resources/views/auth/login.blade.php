@@ -9,6 +9,10 @@
                 <p class="text-muted">Iniciá sesión en tu cuenta</p>
             </div>
 
+            @if (session('success'))
+                <div class="alert alert-success">{{ session('success') }}</div>
+            @endif
+
            <form method="POST" action="{{ route('login') }}">
                 @csrf
                 @if ($errors->any())
@@ -27,6 +31,7 @@
                     <input type="password" name="password" class="form-control" placeholder="••••••••" required>
                 </div>
                 <button type="submit" class="btn btn-petcare w-100">Iniciar sesión</button>
+                <p class="text-center mt-3 mb-0"><a href="{{ route('password.olvide') }}" class="text-petcare small">¿Olvidaste tu contraseña?</a></p>
             </form>
 
             <p class="text-center text-muted mt-4">

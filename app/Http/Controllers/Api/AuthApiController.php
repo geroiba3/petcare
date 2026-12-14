@@ -10,6 +10,19 @@ use Kreait\Laravel\Firebase\Facades\Firebase;
 
 class AuthApiController extends Controller
 {
+    /** Pide el correo de recuperación. Responde siempre lo mismo, exista o no el correo. */
+    public function olvidePassword(Request $request)
+    {
+        $data = $request->validate(
+            ['email' => 'required|email'],
+            ['email.required' => 'Escribí tu correo.', 'email.email' => 'Escribí un correo válido.']
+        );
+
+        \App\Services\RecuperarPassword::solicitar($data['email']);
+
+        return response()->json(['message' => 'Si el correo está registrado, te enviamos un enlace para elegir una nueva contraseña.']);
+    }
+
     public function login(Request $request)
     {
         $request->validate([
