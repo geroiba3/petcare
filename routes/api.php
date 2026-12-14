@@ -15,6 +15,10 @@ Route::middleware('firebase.token')->group(function () {
     Route::post('/turnos', [\App\Http\Controllers\Api\TurnoApiController::class, 'store']);
     Route::get('/mascotas/{id}/historial', [\App\Http\Controllers\Api\MascotaApiController::class, 'historial']);
     Route::get('/mascotas/{id}/historial/pdf-link', [\App\Http\Controllers\Api\MascotaApiController::class, 'pdfLink']);
+    Route::post('/mascotas/{id}/historial', [\App\Http\Controllers\Api\MascotaApiController::class, 'agregarRegistro']);
+    Route::get('/perfil', [\App\Http\Controllers\Api\PerfilApiController::class, 'show']);
+    Route::put('/perfil', [\App\Http\Controllers\Api\PerfilApiController::class, 'update']);
+    Route::post('/perfil/password', [\App\Http\Controllers\Api\PerfilApiController::class, 'cambiarPassword']);
     Route::delete('/turnos/{id}', [\App\Http\Controllers\Api\TurnoApiController::class, 'destroy']);
 });
 

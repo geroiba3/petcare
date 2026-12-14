@@ -48,6 +48,46 @@ class MascotaApiController extends Controller
         return response()->json(['mascota' => ['nombre' => $mascota['nombre'] ?? ''], 'registros' => $lista]);
     }
 
+    /** Agrega un registro al historial (lo carga el dueño, igual que en la web). */
+    public function agregarRegistro(Request $request, string $id)
+    {
+        $uid = $request->attributes->get('uid');
+        $db = Firebase::database();
+
+        $mascota = $db->getReference('mascotas/' . $uid . '/' . $id)->getValue();
+        if (!is_array($mascota)) {
+            return response()->json(['message' => 'Mascota no encontrada.'], 404);
+        }
+
+        $data = $request->validate([
+            'tipo' => 'required|in:vacuna,enfermedad,tratamiento,desparasitacion,consulta',
+            'nombre' => 'required|string|max:255',
+            'fecha' => 'required|date_format:Y-m-d|before_or_equal:today',
+            'proximo_vencimiento' => 'nullable|date_format:Y-m-d|after_or_equal:fecha',
+            'descripcion' => 'nullable|string|max:500',
+        ], [
+            'tipo.required' => 'Elegí el tipo de registro.',
+            'nombre.required' => 'Escribí el nombre del registro.',
+            'fecha.required' => 'Indicá la fecha.',
+            'fecha.date_format' => 'La fecha debe tener el formato AAAA-MM-DD.',
+            'fecha.before_or_equal' => 'La fecha no puede ser futura.',
+            'proximo_vencimiento.date_format' => 'El próximo vencimiento debe tener el formato AAAA-MM-DD.',
+            'proximo_vencimiento.after_or_equal' => 'El próximo vencimiento no puede ser anterior a la fecha del registro.',
+        ]);
+
+        $ref = $db->getReference('historial/' . $uid . '/' . $id)->push([
+            'tipo' => $data['tipo'],
+            'nombre' => trim($data['nombre']),
+            'fecha' => $data['fecha'],
+            'proximo_vencimiento' => $data['proximo_vencimiento'] ?? null,
+            'descripcion' => $data['descripcion'] ?? '',
+            'creado_por' => 'dueno',
+            'created_at' => now()->toDateTimeString(),
+        ]);
+
+        return response()->json(['id' => $ref->getKey(), 'message' => '¡Registro agregado!'], 201);
+    }
+
     /** Link temporal (5 minutos) para descargar el PDF desde el navegador o el visor del celular. */
     public function pdfLink(Request $request, string $id)
     {
