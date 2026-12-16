@@ -39,8 +39,9 @@
                             <strong>Horarios:</strong> {{ $veterinaria['horarios'] ?? 'No especificados' }}
                         </p>
 
-                        <div class="mb-3">
+                        <div class="mb-3 d-flex flex-wrap gap-2">
                             <button type="button" class="btn btn-outline-petcare btn-sm btn-ver-mapa" data-vet="{{ $veterinaria['id'] }}" disabled>📍 Ver en el mapa</button>
+                            <a href="/turnos/crear?veterinaria_id={{ urlencode($veterinaria['id']) }}" class="btn btn-petcare btn-sm">📅 Sacar turno</a>
                         </div>
 
                         <div>
