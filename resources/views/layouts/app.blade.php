@@ -55,7 +55,7 @@
                 <div class="col-md-4">
                     <h6 class="fw-bold text-white">Contacto</h6>
                     <ul class="list-unstyled text-white-50">
-                        <li>📧 petcaree2026@gmail.com</li>
+                        <li>📧 petcareee2026@gmail.com</li>
                         <li>📱 Disponible en Android</li>
                     </ul>
                 </div>

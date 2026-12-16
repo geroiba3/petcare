@@ -64,7 +64,7 @@
     </p>
 
     <div class="text-center mt-4">
-        <a href="mailto:petcaree2026@gmail.com?subject=Consulta%20por%20membres%C3%ADa%20para%20mi%20veterinaria" class="btn btn-petcare fs-5">Consultar por mi veterinaria</a>
+        <a href="mailto:petcareee2026@gmail.com?subject=Consulta%20por%20membres%C3%ADa%20para%20mi%20veterinaria" class="btn btn-petcare fs-5">Consultar por mi veterinaria</a>
     </div>
 
 @endsection
