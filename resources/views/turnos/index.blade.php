@@ -53,6 +53,15 @@
                         <p class="text-muted mb-1">📅 {{ $turno['fecha'] }} - 🕐 {{ $turno['hora'] }}</p>
                         <p class="text-muted mb-3">{{ $turno['motivo'] }}</p>
                         <p class="text-muted mb-1">🏥 {{ $turno['veterinaria_nombre'] ?? 'Sin especificar' }}</p>
+                        @if(!empty($turno['veterinaria_direccion']))
+                            <p class="text-muted mb-1">📍 {{ $turno['veterinaria_direccion'] }}</p>
+                        @endif
+                        @if(!empty($turno['veterinaria_telefono']))
+                            <p class="text-muted mb-1">📞 {{ $turno['veterinaria_telefono'] }}</p>
+                        @endif
+                        @if(!empty($turno['veterinario_nombre']))
+                            <p class="text-muted mb-3">🩺 Te atiende: {{ $turno['veterinario_nombre'] }}</p>
+                        @endif
                         @if(!$completado && !$vencido)
                             <div class="mt-auto">
                             <div class="d-flex flex-wrap gap-2 mb-3">

@@ -27,6 +27,7 @@ class TurnoApiController extends Controller
 
         $turnos = $db->getReference('turnos/' . $uid)->getValue() ?? [];
         $veterinarias = $db->getReference('veterinarias')->getValue() ?? [];
+        $nombresVet = [];
 
         $lista = [];
         foreach ($turnos as $id => $t) {
@@ -37,6 +38,11 @@ class TurnoApiController extends Controller
             $t['id'] = (string) $id;
             $t['veterinaria_direccion'] = $v['direccion'] ?? '';
             $t['veterinaria_telefono'] = $v['telefono'] ?? '';
+            $vetId = (string) ($t['vet_id'] ?? '');
+            if ($vetId !== '' && !array_key_exists($vetId, $nombresVet)) {
+                $nombresVet[$vetId] = $db->getReference('usuarios/' . $vetId . '/name')->getValue();
+            }
+            $t['veterinario_nombre'] = $nombresVet[$vetId] ?? '';
             $t['veterinaria_lat'] = isset($v['lat']) && $v['lat'] !== '' ? (float) $v['lat'] : null;
             $t['veterinaria_lng'] = isset($v['lng']) && $v['lng'] !== '' ? (float) $v['lng'] : null;
             $lista[] = $t;

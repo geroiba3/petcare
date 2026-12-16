@@ -14,9 +14,27 @@ class TurnoController extends Controller
     {
         $db = Firebase::database();
         $userId = auth()->id();
-        $turnos = $db->getReference('turnos/' . $userId)->getValue();
+        $turnos = $db->getReference('turnos/' . $userId)->getValue() ?? [];
 
-        return view('turnos.index', ['turnos' => $turnos ?? []]);
+        // Datos para mostrar en cada turno: dirección y teléfono de la veterinaria y nombre del veterinario.
+        $veterinarias = $db->getReference('veterinarias')->getValue() ?? [];
+        $nombresVet = [];
+        foreach ($turnos as $id => $t) {
+            if (!is_array($t)) {
+                continue;
+            }
+            $v = $veterinarias[$t['veterinaria_id'] ?? ''] ?? [];
+            $turnos[$id]['veterinaria_direccion'] = $v['direccion'] ?? '';
+            $turnos[$id]['veterinaria_telefono'] = $v['telefono'] ?? '';
+
+            $vetId = (string) ($t['vet_id'] ?? '');
+            if ($vetId !== '' && !array_key_exists($vetId, $nombresVet)) {
+                $nombresVet[$vetId] = $db->getReference('usuarios/' . $vetId . '/name')->getValue();
+            }
+            $turnos[$id]['veterinario_nombre'] = $nombresVet[$vetId] ?? '';
+        }
+
+        return view('turnos.index', ['turnos' => $turnos]);
     }
 
     public function create(Request $request)
