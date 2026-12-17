@@ -43,6 +43,7 @@ class TurnoApiController extends Controller
                 $nombresVet[$vetId] = $db->getReference('usuarios/' . $vetId . '/name')->getValue();
             }
             $t['veterinario_nombre'] = $nombresVet[$vetId] ?? '';
+            $t['veterinario_id'] = $vetId;
             $t['veterinaria_lat'] = isset($v['lat']) && $v['lat'] !== '' ? (float) $v['lat'] : null;
             $t['veterinaria_lng'] = isset($v['lng']) && $v['lng'] !== '' ? (float) $v['lng'] : null;
             $lista[] = $t;

@@ -44,9 +44,13 @@ class MascotaApiController extends Controller
                 'fecha' => $r['fecha'] ?? '',
                 'descripcion' => $r['descripcion'] ?? '',
                 'proximo_vencimiento' => $r['proximo_vencimiento'] ?? null,
+                'veterinario_id' => $r['veterinario_id'] ?? null,
                 'veterinario_nombre' => $r['veterinario_nombre'] ?? null,
                 'veterinaria_nombre' => $r['veterinaria_nombre'] ?? null,
                 'creado_por' => $r['creado_por'] ?? null,
+                'editado_por' => $r['editado_por'] ?? null,
+                'editado_por_nombre' => $r['editado_por_nombre'] ?? null,
+                'editado_at' => $r['editado_at'] ?? null,
                 'tiene_archivo' => !empty($r['archivo']),
             ];
         }

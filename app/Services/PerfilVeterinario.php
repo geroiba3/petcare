@@ -11,6 +11,23 @@ use Kreait\Laravel\Firebase\Facades\Firebase;
  */
 class PerfilVeterinario
 {
+    /** Respuesta HTTP con la imagen guardada como data URI (404 si no hay una válida). */
+    public static function respuestaFoto($dataUri)
+    {
+        if (!is_string($dataUri) || !preg_match('#^data:(image/[a-z0-9.+-]+);base64,(.+)$#is', $dataUri, $m)) {
+            abort(404);
+        }
+        $binario = base64_decode($m[2], true);
+        if ($binario === false) {
+            abort(404);
+        }
+        return response($binario, 200, [
+            'Content-Type' => $m[1],
+            'Cache-Control' => 'private, max-age=60',
+            'Vary' => 'Authorization',
+        ]);
+    }
+
     /**
      * Id del veterinario que cargó un registro del historial.
      * Los registros nuevos guardan `veterinario_id`; en los viejos se lo busca por nombre.

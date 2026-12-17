@@ -25,6 +25,16 @@ class PerfilApiController extends Controller
         ]);
     }
 
+    /** Foto de un veterinario (se muestra en turnos e historial de la app). Solo sirve fotos de veterinarios. */
+    public function fotoVeterinario(string $id)
+    {
+        $db = Firebase::database();
+        if ($db->getReference('usuarios/' . $id . '/role')->getValue() !== 'vet') {
+            abort(404);
+        }
+        return \App\Services\PerfilVeterinario::respuestaFoto($db->getReference('usuarios/' . $id . '/foto')->getValue());
+    }
+
     public function update(Request $request)
     {
         $uid = $request->attributes->get('uid');

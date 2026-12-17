@@ -413,71 +413,19 @@ class VeterinarioController extends Controller
             return redirect()->route('veterinario.buscar')->with('error', 'No se encontró la mascota.');
         }
 
-        $ref = $db->getReference('historial/' . $userId . '/' . $mascotaId . '/' . $registroId);
-        $anterior = $ref->getValue();
-        if (!is_array($anterior)) {
+        $data = $request->validate(\App\Services\EdicionRegistro::CAMPOS_VALIDACION, \App\Services\EdicionRegistro::MENSAJES);
+
+        $cambios = \App\Services\EdicionRegistro::aplicar(
+            $db, (string) $userId, (string) $mascotaId, (string) $registroId, $data, (string) auth()->id(), auth()->user()->name
+        );
+
+        if ($cambios === null) {
             return redirect()->route('veterinario.buscar')->with('error', 'Registro no encontrado.');
         }
 
-        $data = $request->validate([
-            'tipo' => 'required|in:vacuna,enfermedad,tratamiento,desparasitacion,consulta',
-            'nombre' => 'required|string|max:255',
-            'fecha' => 'required|date|before_or_equal:today',
-            'proximo_vencimiento' => 'nullable|date|after_or_equal:fecha',
-            'descripcion' => 'nullable|string|max:500',
-        ], [
-            'tipo.required' => 'Elegí el tipo de registro.',
-            'nombre.required' => 'Escribí el nombre del registro.',
-            'fecha.required' => 'Indicá la fecha.',
-            'fecha.before_or_equal' => 'La fecha no puede ser futura.',
-            'proximo_vencimiento.after_or_equal' => 'El próximo vencimiento no puede ser anterior a la fecha del registro.',
-        ]);
-
-        $nuevo = [
-            'tipo' => $data['tipo'],
-            'nombre' => trim($data['nombre']),
-            'fecha' => $data['fecha'],
-            'proximo_vencimiento' => $data['proximo_vencimiento'] ?? null,
-            'descripcion' => $data['descripcion'] ?? '',
-        ];
-
-        // Qué cambió realmente (se guarda el valor anterior para poder auditarlo).
-        $cambios = [];
-        foreach ($nuevo as $campo => $valor) {
-            $antes = $anterior[$campo] ?? null;
-            if ((string) ($antes ?? '') !== (string) ($valor ?? '')) {
-                $cambios[$campo] = $antes;
-            }
-        }
-
-        if (!$cambios) {
+        if ($cambios === []) {
             return redirect()->route('veterinario.historial.detalle', ['userId' => $userId, 'mascotaId' => $mascotaId, 'registroId' => $registroId])
                 ->with('success', 'No hiciste ningún cambio en el registro.');
-        }
-
-        $ahora = now()->toDateTimeString();
-        $editor = auth()->user()->name;
-
-        // update() toca solo estos campos: el adjunto, quién lo creó y la fecha de carga quedan intactos.
-        $ref->update($nuevo + [
-            'editado_por' => (string) auth()->id(),
-            'editado_por_nombre' => $editor,
-            'editado_at' => $ahora,
-        ]);
-
-        // Constancia de cada edición: quién, cuándo y cómo estaba antes.
-        $db->getReference('historial_ediciones/' . $userId . '/' . $mascotaId . '/' . $registroId)->push([
-            'editor_id' => (string) auth()->id(),
-            'editor_nombre' => $editor,
-            'fecha' => $ahora,
-            'valores_anteriores' => $cambios,
-        ]);
-
-        // Si cambió el vencimiento, el recordatorio de vacuna se vuelve a habilitar para la fecha nueva.
-        if (array_key_exists('proximo_vencimiento', $cambios)) {
-            foreach (\App\Services\Recordatorios::AVISOS_VACUNA as $umbral) {
-                $db->getReference('recordatorios_enviados/vacuna_' . $userId . '_' . $mascotaId . '_' . $registroId . '_' . $umbral . 'd')->remove();
-            }
         }
 
         return redirect()->route('veterinario.historial.detalle', ['userId' => $userId, 'mascotaId' => $mascotaId, 'registroId' => $registroId])

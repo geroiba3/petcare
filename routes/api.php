@@ -19,6 +19,7 @@ Route::middleware('firebase.token')->group(function () {
     Route::get('/mascotas/{id}/historial/pdf-link', [\App\Http\Controllers\Api\MascotaApiController::class, 'pdfLink']);
     Route::post('/mascotas/{id}/historial', [\App\Http\Controllers\Api\MascotaApiController::class, 'agregarRegistro']);
     Route::get('/perfil', [\App\Http\Controllers\Api\PerfilApiController::class, 'show']);
+    Route::get('/veterinarios/{id}/foto', [\App\Http\Controllers\Api\PerfilApiController::class, 'fotoVeterinario']);
     Route::put('/perfil', [\App\Http\Controllers\Api\PerfilApiController::class, 'update']);
     Route::post('/perfil/password', [\App\Http\Controllers\Api\PerfilApiController::class, 'cambiarPassword']);
     Route::delete('/turnos/{id}', [\App\Http\Controllers\Api\TurnoApiController::class, 'destroy']);
@@ -43,6 +44,7 @@ Route::middleware(['firebase.token', 'solo.vet'])->prefix('vet')->group(function
     Route::get('/pacientes/{duenoId}/{mascotaId}/historial', [$c, 'historialPaciente']);
     Route::get('/pacientes/{duenoId}/{mascotaId}/historial/pdf-link', [$c, 'pdfLinkPaciente']);
     Route::post('/pacientes/{duenoId}/{mascotaId}/historial', [$c, 'agregarRegistroPaciente']);
+    Route::put('/pacientes/{duenoId}/{mascotaId}/historial/{registroId}', [$c, 'editarRegistroPaciente']);
     Route::get('/mascotas', [$c, 'mascotas']);
     Route::post('/turnos', [$c, 'agendarParaPaciente']);
     Route::get('/horario', [$c, 'horario']);

@@ -181,6 +181,31 @@ class VetApiController extends Controller
         ]);
     }
 
+    /** Edita un registro del historial; queda anotado quién lo editó (igual que en la web). */
+    public function editarRegistroPaciente(Request $request, string $duenoId, string $mascotaId, string $registroId)
+    {
+        if (!$this->esPaciente($request, $duenoId, $mascotaId)) {
+            return response()->json(['message' => 'Mascota no encontrada.'], 403);
+        }
+
+        $data = $request->validate(\App\Services\EdicionRegistro::CAMPOS_VALIDACION, \App\Services\EdicionRegistro::MENSAJES);
+
+        $cambios = \App\Services\EdicionRegistro::aplicar(
+            Firebase::database(), $duenoId, $mascotaId, $registroId, $data,
+            (string) $request->attributes->get('uid'),
+            (string) ($request->attributes->get('usuario')['name'] ?? '')
+        );
+
+        if ($cambios === null) {
+            return response()->json(['message' => 'Registro no encontrado.'], 404);
+        }
+
+        return response()->json([
+            'message' => $cambios === [] ? 'No hiciste ningún cambio en el registro.' : 'Registro actualizado.',
+            'cambios' => count($cambios),
+        ]);
+    }
+
     /** Agrega un registro al historial de un paciente (mascota que el veterinario atiende). */
     public function agregarRegistroPaciente(Request $request, string $duenoId, string $mascotaId)
     {
