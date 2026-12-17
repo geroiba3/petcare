@@ -358,6 +358,117 @@ class VeterinarioController extends Controller
             'mascota' => $mascota,
             'registro' => $registro,
             'volverUrl' => route('veterinario.historial', ['userId' => $userId, 'mascotaId' => $mascotaId]),
+            'editarUrl' => route('veterinario.registro.editar', ['userId' => $userId, 'mascotaId' => $mascotaId, 'registroId' => $registroId]),
         ]);
+    }
+
+    /** Formulario para que el veterinario corrija un registro del historial de uno de sus pacientes. */
+    public function editarRegistro($userId, $mascotaId, $registroId)
+    {
+        if (!auth()->user()->isVet()) {
+            return redirect('/dashboard')->with('error', 'No tenés permisos para acceder a esta sección.');
+        }
+
+        $db = Firebase::database();
+        if (!$this->esPacienteDelVeterinario($db, $userId, $mascotaId)) {
+            return redirect()->route('veterinario.buscar')->with('error', 'Solo podés editar registros de las mascotas que atendés.');
+        }
+
+        $mascota = $db->getReference('mascotas/' . $userId . '/' . $mascotaId)->getValue();
+        $registro = $db->getReference('historial/' . $userId . '/' . $mascotaId . '/' . $registroId)->getValue();
+        if (!$mascota || !is_array($registro)) {
+            return redirect()->route('veterinario.buscar')->with('error', 'Registro no encontrado.');
+        }
+
+        return view('veterinario.registro', [
+            'mascota' => $mascota,
+            'mascotaId' => $mascotaId,
+            'userId' => $userId,
+            'registro' => $registro,
+            'registroId' => $registroId,
+        ]);
+    }
+
+    /** Guarda la edición y deja constancia de quién la hizo, cuándo y qué valores tenía antes. */
+    public function actualizarRegistro(Request $request, $userId, $mascotaId, $registroId)
+    {
+        if (!auth()->user()->isVet()) {
+            return redirect('/dashboard')->with('error', 'No tenés permisos para acceder a esta sección.');
+        }
+
+        $db = Firebase::database();
+        if (!$this->esPacienteDelVeterinario($db, $userId, $mascotaId)) {
+            return redirect()->route('veterinario.buscar')->with('error', 'Solo podés editar registros de las mascotas que atendés.');
+        }
+
+        $ref = $db->getReference('historial/' . $userId . '/' . $mascotaId . '/' . $registroId);
+        $anterior = $ref->getValue();
+        if (!is_array($anterior)) {
+            return redirect()->route('veterinario.buscar')->with('error', 'Registro no encontrado.');
+        }
+
+        $data = $request->validate([
+            'tipo' => 'required|in:vacuna,enfermedad,tratamiento,desparasitacion,consulta',
+            'nombre' => 'required|string|max:255',
+            'fecha' => 'required|date|before_or_equal:today',
+            'proximo_vencimiento' => 'nullable|date|after_or_equal:fecha',
+            'descripcion' => 'nullable|string|max:500',
+        ], [
+            'tipo.required' => 'Elegí el tipo de registro.',
+            'nombre.required' => 'Escribí el nombre del registro.',
+            'fecha.required' => 'Indicá la fecha.',
+            'fecha.before_or_equal' => 'La fecha no puede ser futura.',
+            'proximo_vencimiento.after_or_equal' => 'El próximo vencimiento no puede ser anterior a la fecha del registro.',
+        ]);
+
+        $nuevo = [
+            'tipo' => $data['tipo'],
+            'nombre' => trim($data['nombre']),
+            'fecha' => $data['fecha'],
+            'proximo_vencimiento' => $data['proximo_vencimiento'] ?? null,
+            'descripcion' => $data['descripcion'] ?? '',
+        ];
+
+        // Qué cambió realmente (se guarda el valor anterior para poder auditarlo).
+        $cambios = [];
+        foreach ($nuevo as $campo => $valor) {
+            $antes = $anterior[$campo] ?? null;
+            if ((string) ($antes ?? '') !== (string) ($valor ?? '')) {
+                $cambios[$campo] = $antes;
+            }
+        }
+
+        if (!$cambios) {
+            return redirect()->route('veterinario.historial.detalle', ['userId' => $userId, 'mascotaId' => $mascotaId, 'registroId' => $registroId])
+                ->with('success', 'No hiciste ningún cambio en el registro.');
+        }
+
+        $ahora = now()->toDateTimeString();
+        $editor = auth()->user()->name;
+
+        // update() toca solo estos campos: el adjunto, quién lo creó y la fecha de carga quedan intactos.
+        $ref->update($nuevo + [
+            'editado_por' => (string) auth()->id(),
+            'editado_por_nombre' => $editor,
+            'editado_at' => $ahora,
+        ]);
+
+        // Constancia de cada edición: quién, cuándo y cómo estaba antes.
+        $db->getReference('historial_ediciones/' . $userId . '/' . $mascotaId . '/' . $registroId)->push([
+            'editor_id' => (string) auth()->id(),
+            'editor_nombre' => $editor,
+            'fecha' => $ahora,
+            'valores_anteriores' => $cambios,
+        ]);
+
+        // Si cambió el vencimiento, el recordatorio de vacuna se vuelve a habilitar para la fecha nueva.
+        if (array_key_exists('proximo_vencimiento', $cambios)) {
+            foreach (\App\Services\Recordatorios::AVISOS_VACUNA as $umbral) {
+                $db->getReference('recordatorios_enviados/vacuna_' . $userId . '_' . $mascotaId . '_' . $registroId . '_' . $umbral . 'd')->remove();
+            }
+        }
+
+        return redirect()->route('veterinario.historial.detalle', ['userId' => $userId, 'mascotaId' => $mascotaId, 'registroId' => $registroId])
+            ->with('success', '¡Registro actualizado! Quedó anotado que lo editaste vos.');
     }
 }

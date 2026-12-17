@@ -5,6 +5,9 @@
     <div class="d-flex align-items-center mb-4">
         <a href="{{ $volverUrl }}" class="text-muted text-decoration-none me-3">← Volver al historial</a>
         <h2 class="fw-bold mb-0">Detalle del registro</h2>
+        @if(!empty($editarUrl))
+            <a href="{{ $editarUrl }}" class="btn btn-petcare btn-sm ms-auto">✏️ Editar registro</a>
+        @endif
     </div>
 
     @php
@@ -84,6 +87,12 @@
                 <div class="col-md-4">
                     <div class="text-muted small">Cargado el</div>
                     <div class="fw-bold">{{ $registro['created_at'] }}</div>
+                </div>
+            @endif
+            @if(!empty($registro['editado_at']))
+                <div class="col-md-8">
+                    <div class="text-muted small">Última edición</div>
+                    <div class="fw-bold">Editado por {{ $registro['editado_por_nombre'] ?? 'un veterinario' }} el {{ $registro['editado_at'] }}</div>
                 </div>
             @endif
         </div>
