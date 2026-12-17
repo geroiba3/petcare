@@ -30,6 +30,7 @@ class Recordatorios
         try {
             $dueno = self::destinatario($turno['usuario_id'] ?? '');
             if (!$dueno) {
+                Log::warning('Confirmación de turno ' . $turnoId . ' NO enviada: no se encontró un dueño activo con email válido (usuario_id=' . ($turno['usuario_id'] ?? 'vacío') . ').');
                 return;
             }
 
