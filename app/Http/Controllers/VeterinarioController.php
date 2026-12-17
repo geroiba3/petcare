@@ -125,6 +125,7 @@ class VeterinarioController extends Controller
             'proximo_vencimiento' => $data['proximo_vencimiento'] ?? null,
             'descripcion' => $data['diagnostico'],
             'creado_por' => 'veterinario',
+            'veterinario_id' => (string) auth()->id(),
             'veterinario_nombre' => auth()->user()->name,
             'veterinaria_nombre' => $turno['veterinaria_nombre'] ?? null,
             'turno_id' => $turnoId,
@@ -298,6 +299,7 @@ class VeterinarioController extends Controller
             'proximo_vencimiento' => $data['proximo_vencimiento'] ?? null,
             'descripcion' => $data['descripcion'] ?? '',
             'creado_por' => 'veterinario',
+            'veterinario_id' => (string) auth()->id(),
             'veterinario_nombre' => auth()->user()->name,
             'veterinaria_nombre' => $veterinariaNombre,
             'created_at' => now()->toDateTimeString(),
@@ -359,6 +361,7 @@ class VeterinarioController extends Controller
             'registro' => $registro,
             'volverUrl' => route('veterinario.historial', ['userId' => $userId, 'mascotaId' => $mascotaId]),
             'editarUrl' => route('veterinario.registro.editar', ['userId' => $userId, 'mascotaId' => $mascotaId, 'registroId' => $registroId]),
+            'veterinarioId' => \App\Services\PerfilVeterinario::idDeRegistro($registro),
         ]);
     }
 

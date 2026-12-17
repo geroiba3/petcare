@@ -20,7 +20,10 @@
                 @if (auth()->user()->isVet())
                     <a href="{{ route('veterinario.index') }}" class="btn btn-outline-warning btn-sm">Panel Veterinario</a>
                 @endif
-                <a href="/perfil" class="text-muted text-decoration-none">Hola, {{ auth()->user()->name }}</a>
+                <a href="/perfil" class="text-muted text-decoration-none d-flex align-items-center gap-2">
+                    <img src="{{ route('perfil.foto') }}" alt="" width="32" height="32" class="rounded-circle" style="object-fit: cover;" onerror="this.style.display='none'">
+                    <span>Hola, {{ auth()->user()->name }}</span>
+                </a>
                 <form method="POST" action="/logout">
                     @csrf
                     <button type="submit" class="btn btn-warning text-white">Cerrar sesión</button>

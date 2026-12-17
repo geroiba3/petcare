@@ -60,7 +60,14 @@
                             <p class="text-muted mb-1">📞 {{ $turno['veterinaria_telefono'] }}</p>
                         @endif
                         @if(!empty($turno['veterinario_nombre']))
-                            <p class="text-muted mb-3">🩺 Te atiende: {{ $turno['veterinario_nombre'] }}</p>
+                            <p class="text-muted mb-3 d-flex align-items-center gap-2">
+                                @if(!empty($turno['veterinario_id']))
+                                    @include('partials.vet-avatar', ['id' => $turno['veterinario_id'], 'size' => 32])
+                                @else
+                                    🩺
+                                @endif
+                                <span>Te atiende: {{ $turno['veterinario_nombre'] }}</span>
+                            </p>
                         @endif
                         @if(!$completado && !$vencido)
                             <div class="mt-auto">

@@ -6,7 +6,10 @@
     <div>
         <h2 class="fw-bold mb-1">Panel del veterinario</h2>
         <p class="text-muted mb-2">Tu agenda de turnos pendientes.</p>
-        <a href="{{ route('veterinario.buscar') }}" class="btn btn-outline-secondary btn-sm">Buscar historial de una mascota</a>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('veterinario.buscar') }}" class="btn btn-outline-secondary btn-sm">Buscar historial de una mascota</a>
+            <a href="/perfil/editar" class="btn btn-outline-secondary btn-sm">📷 Mi foto y mis datos</a>
+        </div>
     </div>
     <div class="d-flex align-items-center gap-2">
         <a href="{{ route('veterinario.index', ['semana' => $offset - 1]) }}" class="btn btn-outline-secondary btn-sm">‹</a>

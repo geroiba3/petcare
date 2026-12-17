@@ -32,6 +32,7 @@ class TurnoController extends Controller
                 $nombresVet[$vetId] = $db->getReference('usuarios/' . $vetId . '/name')->getValue();
             }
             $turnos[$id]['veterinario_nombre'] = $nombresVet[$vetId] ?? '';
+            $turnos[$id]['veterinario_id'] = $vetId;
         }
 
         return view('turnos.index', ['turnos' => $turnos]);

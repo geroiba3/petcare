@@ -70,7 +70,12 @@
                             </p>
                         @endif
                         @if(!empty($consulta['editado_at']))
-                            <p class="text-muted small fst-italic mb-1">Editado por {{ $consulta['editado_por_nombre'] ?? 'un veterinario' }} el {{ $consulta['editado_at'] }}</p>
+                            <p class="text-muted small fst-italic mb-1 d-flex align-items-center gap-2">
+                                @if(!empty($consulta['editado_por']))
+                                    @include('partials.vet-avatar', ['id' => $consulta['editado_por'], 'size' => 24])
+                                @endif
+                                <span>Editado por {{ $consulta['editado_por_nombre'] ?? 'un veterinario' }} el {{ $consulta['editado_at'] }}</span>
+                            </p>
                         @endif
                         <div class="d-flex gap-2 mt-3">
                             <a href="{{ route('veterinario.historial.detalle', ['userId' => $userId, 'mascotaId' => $mascotaId, 'registroId' => $id]) }}" class="btn btn-outline-secondary btn-sm">Ver detalle</a>

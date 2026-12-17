@@ -90,6 +90,37 @@ class UsuarioController extends Controller
         return redirect('/perfil')->with('success', '¡Perfil actualizado!');
     }
 
+    /** Foto del usuario logueado (para la barra superior). */
+    public function fotoPropia()
+    {
+        return $this->servirFoto(Firebase::database()->getReference('usuarios/' . auth()->id() . '/foto')->getValue());
+    }
+
+    /** Foto de un veterinario (se muestra en turnos e historial). Solo sirve fotos de veterinarios. */
+    public function fotoVeterinario(string $id)
+    {
+        $db = Firebase::database();
+        if ($db->getReference('usuarios/' . $id . '/role')->getValue() !== 'vet') {
+            abort(404);
+        }
+        return $this->servirFoto($db->getReference('usuarios/' . $id . '/foto')->getValue());
+    }
+
+    private function servirFoto($dataUri)
+    {
+        if (!is_string($dataUri) || !preg_match('#^data:(image/[a-z0-9.+-]+);base64,(.+)$#is', $dataUri, $m)) {
+            abort(404);
+        }
+        $binario = base64_decode($m[2], true);
+        if ($binario === false) {
+            abort(404);
+        }
+        return response($binario, 200, [
+            'Content-Type' => $m[1],
+            'Cache-Control' => 'private, max-age=300',
+        ]);
+    }
+
     public function cambiarPassword(Request $request)
     {
         $request->validate([

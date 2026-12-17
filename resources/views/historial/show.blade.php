@@ -62,7 +62,12 @@
             </div>
             <div class="col-md-4">
                 <div class="text-muted small">Registrado por</div>
-                <div class="fw-bold">{{ $registradoPor }}</div>
+                <div class="fw-bold d-flex align-items-center gap-2">
+                    @if(!empty($veterinarioId))
+                        @include('partials.vet-avatar', ['id' => $veterinarioId, 'size' => 36])
+                    @endif
+                    <span>{{ $registradoPor }}</span>
+                </div>
             </div>
             @if(!empty($registro['veterinaria_nombre']))
                 <div class="col-md-4">
@@ -92,7 +97,12 @@
             @if(!empty($registro['editado_at']))
                 <div class="col-md-8">
                     <div class="text-muted small">Última edición</div>
-                    <div class="fw-bold">Editado por {{ $registro['editado_por_nombre'] ?? 'un veterinario' }} el {{ $registro['editado_at'] }}</div>
+                    <div class="fw-bold d-flex align-items-center gap-2">
+                        @if(!empty($registro['editado_por']))
+                            @include('partials.vet-avatar', ['id' => $registro['editado_por'], 'size' => 36])
+                        @endif
+                        <span>Editado por {{ $registro['editado_por_nombre'] ?? 'un veterinario' }} el {{ $registro['editado_at'] }}</span>
+                    </div>
                 </div>
             @endif
         </div>

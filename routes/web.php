@@ -54,6 +54,8 @@ Route::middleware(['auth'])->group(function () {
 Route::get('/perfil', [UsuarioController::class, 'index'])->name('perfil');
 Route::get('/perfil/editar', [UsuarioController::class, 'edit'])->name('perfil.edit');
 Route::put('/perfil', [UsuarioController::class, 'update'])->name('perfil.update');
+Route::get('/perfil/foto', [UsuarioController::class, 'fotoPropia'])->name('perfil.foto');
+Route::get('/veterinarios/{id}/foto', [UsuarioController::class, 'fotoVeterinario'])->name('vet.foto');
 Route::post('/perfil/password', [UsuarioController::class, 'cambiarPassword'])->name('perfil.password');
 
 

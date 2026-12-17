@@ -120,6 +120,7 @@ class HistorialController extends Controller
             'mascota' => $mascota,
             'registro' => $registro,
             'volverUrl' => route('historial.index', $mascotaId),
+            'veterinarioId' => \App\Services\PerfilVeterinario::idDeRegistro($registro),
         ]);
     }
 }
