@@ -69,9 +69,13 @@
                                 @endif
                             </p>
                         @endif
-                        @if(!empty($consulta['descripcion']))
-                            <a href="{{ route('veterinario.historial.detalle', ['userId' => $userId, 'mascotaId' => $mascotaId, 'registroId' => $id]) }}" class="btn btn-outline-secondary btn-sm mt-3">Ver detalle</a>
+                        @if(!empty($consulta['editado_at']))
+                            <p class="text-muted small fst-italic mb-1">Editado por {{ $consulta['editado_por_nombre'] ?? 'un veterinario' }} el {{ $consulta['editado_at'] }}</p>
                         @endif
+                        <div class="d-flex gap-2 mt-3">
+                            <a href="{{ route('veterinario.historial.detalle', ['userId' => $userId, 'mascotaId' => $mascotaId, 'registroId' => $id]) }}" class="btn btn-outline-secondary btn-sm">Ver detalle</a>
+                            <a href="{{ route('veterinario.registro.editar', ['userId' => $userId, 'mascotaId' => $mascotaId, 'registroId' => $id]) }}" class="btn btn-outline-petcare btn-sm">✏️ Editar</a>
+                        </div>
                     </div>
                 </div>
             @endforeach
