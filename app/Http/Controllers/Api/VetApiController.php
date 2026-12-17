@@ -121,6 +121,20 @@ class VetApiController extends Controller
         $db = Firebase::database();
         $resultado = [];
 
+        // Con texto se busca en todas las mascotas de PetCare; sin texto se listan "Mis pacientes".
+        if ($q !== '') {
+            foreach (\App\Services\PacientesVeterinario::buscar($db, $q) as $r) {
+                $resultado[] = [
+                    'usuario_id' => $r['user_id'],
+                    'mascota_id' => $r['mascota_id'],
+                    'mascota_nombre' => $r['mascota_nombre'],
+                    'especie' => $r['especie'],
+                    'dueno_nombre' => $r['dueno_nombre'],
+                ];
+            }
+            return response()->json($resultado);
+        }
+
         foreach ($this->pacientesDelVeterinario($request) as $duenoId => $mascotas) {
             $dueno = $db->getReference('usuarios/' . $duenoId)->getValue();
             if (!is_array($dueno)) {
@@ -152,7 +166,7 @@ class VetApiController extends Controller
     public function historialPaciente(Request $request, string $duenoId, string $mascotaId)
     {
         if (!$this->esPaciente($request, $duenoId, $mascotaId)) {
-            return response()->json(['message' => 'Solo podés ver el historial de las mascotas que atendés.'], 403);
+            return response()->json(['message' => 'Mascota no encontrada.'], 403);
         }
 
         $db = Firebase::database();
@@ -171,7 +185,7 @@ class VetApiController extends Controller
     public function agregarRegistroPaciente(Request $request, string $duenoId, string $mascotaId)
     {
         if (!$this->esPaciente($request, $duenoId, $mascotaId)) {
-            return response()->json(['message' => 'Solo podés cargar registros a las mascotas que atendés.'], 403);
+            return response()->json(['message' => 'Mascota no encontrada.'], 403);
         }
 
         $db = Firebase::database();
@@ -221,7 +235,7 @@ class VetApiController extends Controller
     public function pdfLinkPaciente(Request $request, string $duenoId, string $mascotaId)
     {
         if (!$this->esPaciente($request, $duenoId, $mascotaId)) {
-            return response()->json(['message' => 'Solo podés ver el historial de las mascotas que atendés.'], 403);
+            return response()->json(['message' => 'Mascota no encontrada.'], 403);
         }
 
         return response()->json([
@@ -402,8 +416,9 @@ class VetApiController extends Controller
         return $pacientes;
     }
 
+    /** Todo veterinario puede acceder al historial de cualquier mascota activa de PetCare. */
     private function esPaciente(Request $request, string $duenoId, string $mascotaId): bool
     {
-        return isset($this->pacientesDelVeterinario($request)[$duenoId][$mascotaId]);
+        return \App\Services\PacientesVeterinario::puedeAcceder(Firebase::database(), $duenoId, $mascotaId);
     }
 }

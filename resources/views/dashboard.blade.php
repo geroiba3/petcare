@@ -75,7 +75,7 @@
                 <div class="card card-petcare p-4 text-center h-100">
                     <div class="fs-1 mb-3">📂</div>
                     <h5 class="fw-bold text-dark">Mis pacientes</h5>
-                    <p class="text-muted small mb-0">Historial de las mascotas que atendés</p>
+                    <p class="text-muted small mb-0">Historial clínico de cualquier mascota de PetCare</p>
                 </div>
             </a>
         </div>

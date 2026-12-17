@@ -26,7 +26,7 @@
         <div class="card card-petcare p-5 text-center">
             <div class="fs-1 mb-3">📅</div>
             <h4 class="fw-bold">Todavía no tenés turnos</h4>
-            <p class="text-muted">{{ auth()->user()->isVet() ? 'Agendá un turno para una mascota de tus pacientes.' : 'Sacá tu primer turno para tu mascota.' }}</p>
+            <p class="text-muted">{{ auth()->user()->isVet() ? 'Agendá un turno para una mascota registrada en PetCare.' : 'Sacá tu primer turno para tu mascota.' }}</p>
             <div>
                 <a href="/turnos/crear" class="btn btn-petcare">{{ auth()->user()->isVet() ? 'Agendar turno' : 'Sacar turno' }}</a>
             </div>

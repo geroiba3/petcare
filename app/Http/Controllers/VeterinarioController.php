@@ -138,7 +138,7 @@ class VeterinarioController extends Controller
 
     /**
      * Mascotas (usuario_id => [mascota_id,...]) que el veterinario logueado atendió o tiene asignadas
-     * en un turno. Solo sobre ellas puede ver el historial.
+     * en un turno. Es la lista "Mis pacientes" que se muestra al abrir el buscador.
      */
     private function pacientesDelVeterinario($db): array
     {
@@ -156,9 +156,10 @@ class VeterinarioController extends Controller
         return $pacientes;
     }
 
+    /** Todo veterinario puede acceder al historial de cualquier mascota activa de PetCare. */
     private function esPacienteDelVeterinario($db, $userId, $mascotaId): bool
     {
-        return isset($this->pacientesDelVeterinario($db)[$userId][$mascotaId]);
+        return \App\Services\PacientesVeterinario::puedeAcceder($db, (string) $userId, (string) $mascotaId);
     }
 
     public function buscar(Request $request)
@@ -170,6 +171,14 @@ class VeterinarioController extends Controller
         $query = trim((string) $request->query('q', ''));
         $resultados = [];
         $db = Firebase::database();
+
+        // Con texto se busca en todas las mascotas de PetCare; sin texto se listan "Mis pacientes".
+        if ($query !== '') {
+            return view('veterinario.buscar', [
+                'query' => $query,
+                'resultados' => \App\Services\PacientesVeterinario::buscar($db, $query),
+            ]);
+        }
 
         foreach ($this->pacientesDelVeterinario($db) as $userId => $mascotasIds) {
             $usuario = $db->getReference('usuarios/' . $userId)->getValue();
@@ -212,7 +221,7 @@ class VeterinarioController extends Controller
         }
 
         if (!$this->esPacienteDelVeterinario(Firebase::database(), $userId, $mascotaId)) {
-            return redirect()->route('veterinario.buscar')->with('error', 'Solo podés ver el historial de las mascotas que atendés.');
+            return redirect()->route('veterinario.buscar')->with('error', 'No se encontró la mascota.');
         }
 
         $db = Firebase::database();
@@ -246,7 +255,7 @@ class VeterinarioController extends Controller
 
         $db = Firebase::database();
         if (!$this->esPacienteDelVeterinario($db, $userId, $mascotaId)) {
-            return redirect()->route('veterinario.buscar')->with('error', 'Solo podés cargar registros a las mascotas que atendés.');
+            return redirect()->route('veterinario.buscar')->with('error', 'No se encontró la mascota.');
         }
 
         $mascota = $db->getReference('mascotas/' . $userId . '/' . $mascotaId)->getValue();
@@ -269,7 +278,7 @@ class VeterinarioController extends Controller
 
         $db = Firebase::database();
         if (!$this->esPacienteDelVeterinario($db, $userId, $mascotaId)) {
-            return redirect()->route('veterinario.buscar')->with('error', 'Solo podés cargar registros a las mascotas que atendés.');
+            return redirect()->route('veterinario.buscar')->with('error', 'No se encontró la mascota.');
         }
 
         $data = $request->validate([
@@ -316,7 +325,7 @@ class VeterinarioController extends Controller
         }
 
         if (!$this->esPacienteDelVeterinario(Firebase::database(), $userId, $mascotaId)) {
-            return redirect()->route('veterinario.buscar')->with('error', 'Solo podés ver el historial de las mascotas que atendés.');
+            return redirect()->route('veterinario.buscar')->with('error', 'No se encontró la mascota.');
         }
 
         $db = Firebase::database();
@@ -345,7 +354,7 @@ class VeterinarioController extends Controller
         }
 
         if (!$this->esPacienteDelVeterinario(Firebase::database(), $userId, $mascotaId)) {
-            return redirect()->route('veterinario.buscar')->with('error', 'Solo podés ver el historial de las mascotas que atendés.');
+            return redirect()->route('veterinario.buscar')->with('error', 'No se encontró la mascota.');
         }
 
         $db = Firebase::database();
@@ -374,7 +383,7 @@ class VeterinarioController extends Controller
 
         $db = Firebase::database();
         if (!$this->esPacienteDelVeterinario($db, $userId, $mascotaId)) {
-            return redirect()->route('veterinario.buscar')->with('error', 'Solo podés editar registros de las mascotas que atendés.');
+            return redirect()->route('veterinario.buscar')->with('error', 'No se encontró la mascota.');
         }
 
         $mascota = $db->getReference('mascotas/' . $userId . '/' . $mascotaId)->getValue();
@@ -401,7 +410,7 @@ class VeterinarioController extends Controller
 
         $db = Firebase::database();
         if (!$this->esPacienteDelVeterinario($db, $userId, $mascotaId)) {
-            return redirect()->route('veterinario.buscar')->with('error', 'Solo podés editar registros de las mascotas que atendés.');
+            return redirect()->route('veterinario.buscar')->with('error', 'No se encontró la mascota.');
         }
 
         $ref = $db->getReference('historial/' . $userId . '/' . $mascotaId . '/' . $registroId);
