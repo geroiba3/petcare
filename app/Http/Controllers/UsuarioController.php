@@ -117,7 +117,8 @@ class UsuarioController extends Controller
         }
         return response($binario, 200, [
             'Content-Type' => $m[1],
-            'Cache-Control' => 'private, max-age=300',
+            'Cache-Control' => 'private, max-age=60',
+            'Vary' => 'Cookie',
         ]);
     }
 

@@ -21,7 +21,9 @@
                     <a href="{{ route('veterinario.index') }}" class="btn btn-outline-warning btn-sm">Panel Veterinario</a>
                 @endif
                 <a href="/perfil" class="text-muted text-decoration-none d-flex align-items-center gap-2">
-                    <img src="{{ route('perfil.foto') }}" alt="" width="32" height="32" class="rounded-circle" style="object-fit: cover;" onerror="this.style.display='none'">
+                    @if(auth()->user()->foto)
+                        <img src="{{ route('perfil.foto', ['u' => auth()->id(), 'v' => substr(md5(auth()->user()->foto), 0, 10)]) }}" alt="" width="32" height="32" class="rounded-circle" style="object-fit: cover;">
+                    @endif
                     <span>Hola, {{ auth()->user()->name }}</span>
                 </a>
                 <form method="POST" action="/logout">
