@@ -71,5 +71,43 @@
         </div>
     </footer>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    {{-- Reduce las fotos (perfil y mascotas) antes de enviarlas: las fotos de celular pesan varios MB y el servidor acepta hasta 2 MB. --}}
+    <script>
+        document.addEventListener('change', function (e) {
+            var input = e.target;
+            if (!input || input.type !== 'file' || input.name !== 'foto') return;
+            var file = input.files && input.files[0];
+            if (!file || !/^image\//.test(file.type) || file.size < 400 * 1024) return;
+            if (!window.DataTransfer || !window.createImageBitmap && !window.FileReader) return;
+
+            var img = new Image();
+            var url = URL.createObjectURL(file);
+            img.onload = function () {
+                var max = 900;
+                var escala = Math.min(1, max / Math.max(img.width, img.height));
+                var canvas = document.createElement('canvas');
+                canvas.width = Math.round(img.width * escala);
+                canvas.height = Math.round(img.height * escala);
+                var ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#fff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                URL.revokeObjectURL(url);
+                canvas.toBlob(function (blob) {
+                    if (!blob || blob.size >= file.size) return;
+                    try {
+                        var nombre = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+                        var nuevo = new File([blob], nombre, { type: 'image/jpeg' });
+                        var dt = new DataTransfer();
+                        dt.items.add(nuevo);
+                        input.files = dt.files;
+                    } catch (err) { /* si el navegador no lo permite, se envía la original */ }
+                }, 'image/jpeg', 0.85);
+            };
+            img.onerror = function () { URL.revokeObjectURL(url); };
+            img.src = url;
+        });
+    </script>
 </body>
 </html>
