@@ -46,6 +46,7 @@
                                     @endforeach
                                 </select>
                                 <button type="submit" class="btn btn-sm btn-petcare">Asignar</button>
+                            </form>
                             <form action="{{ route('admin.usuarios.rol', $usuario->id) }}" method="POST" class="d-inline"
                                   onsubmit="return confirm('¿Quitar el rol de veterinario a {{ $usuario->name }}? Pasará a ser usuario común.');">
                                 @csrf
