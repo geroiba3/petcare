@@ -48,7 +48,7 @@
                         <p class="text-muted mb-2">{{ \Illuminate\Support\Str::limit($post['contenido'], 140) }}</p>
                         <small class="text-muted">
                             Por {{ $post['autor_nombre'] ?? 'Anónimo' }}
-                            @if (($post['autor_rol'] ?? '') === 'veterinario') · 🩺 Veterinario @endif
+                            @if (in_array($post['autor_rol'] ?? '', ['vet', 'veterinario'], true)) · 🩺 Veterinario @endif
                             · {{ \Carbon\Carbon::parse($post['created_at'])->format('d/m/Y H:i') }}
                         </small>
                     </div>

@@ -16,6 +16,12 @@
         </div>
     @endif
 
+    @if (session('error'))
+        <div class="alert alert-danger mb-4">
+            {{ session('error') }}
+        </div>
+    @endif
+
     @if (count($mascotas)===0)
      <div class="card card-petcare p-5 text-center">
             <div class="fs-1 mb-3">🐶</div>

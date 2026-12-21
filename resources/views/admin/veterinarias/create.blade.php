@@ -23,13 +23,15 @@
 
         <div class="mb-3">
             <label class="form-label">Teléfono</label>
-            <input type="text" name="telefono" class="form-control" value="{{ old('telefono') }}">
+            <input type="text" name="telefono" class="form-control @error('telefono') is-invalid @enderror" value="{{ old('telefono') }}">
+            @error('telefono') <div class="invalid-feedback">{{ $message }}</div> @enderror
         </div>
 
         <div class="mb-3">
             <label class="form-label">Horarios</label>
-            <input type="text" name="horarios" class="form-control" value="{{ old('horarios') }}"
+            <input type="text" name="horarios" class="form-control @error('horarios') is-invalid @enderror" value="{{ old('horarios') }}"
                    placeholder="Ej: Lun a Vie 9:00-18:00, Sáb 9:00-13:00">
+            @error('horarios') <div class="invalid-feedback">{{ $message }}</div> @enderror
         </div>
 
         @include('admin.veterinarias._ubicacion', ['lat' => '', 'lng' => ''])

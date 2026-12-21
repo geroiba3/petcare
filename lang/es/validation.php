@@ -98,7 +98,18 @@ return [
     'uploaded' => 'No se pudo subir el archivo :attribute.',
     'url' => 'El campo :attribute debe ser una URL válida.',
 
-    'custom' => [],
+    'custom' => [
+        // Las reglas con "today" mostraban esa palabra en inglés en el aviso.
+        'proximo_vencimiento' => [
+            'after' => 'El próximo vencimiento tiene que ser posterior a hoy.',
+        ],
+        'fecha' => [
+            'before_or_equal' => 'La fecha no puede ser futura.',
+        ],
+        'fecha_nacimiento' => [
+            'before_or_equal' => 'La fecha de nacimiento no puede ser futura.',
+        ],
+    ],
 
     'attributes' => [
         'name' => 'nombre',
@@ -128,8 +139,11 @@ return [
         'raza' => 'raza',
         'sexo' => 'sexo',
         'tipo' => 'tipo',
+        'diagnostico' => 'diagnóstico',
+        'proximo_vencimiento' => 'próximo vencimiento',
+        'fecha_nacimiento' => 'fecha de nacimiento',
         'descripcion' => 'descripción',
-        'archivo' => 'archivo',
+        'archivo' => 'adjunto',
         'titulo' => 'título',
         'contenido' => 'contenido',
         'categoria' => 'categoría',
