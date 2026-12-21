@@ -9,19 +9,27 @@
                 <p class="text-muted">Creá tu cuenta gratis</p>
             </div>
 
+            @if ($errors->any())
+                <div class="alert alert-danger">
+                    @foreach ($errors->all() as $error)
+                        <p class="mb-0">{{ $error }}</p>
+                    @endforeach
+                </div>
+            @endif
+
             <form method="POST" action="/register">
                 @csrf
                 <div class="mb-3">
                     <label class="form-label fw-medium">Nombre</label>
-                    <input type="text" name="name" class="form-control" placeholder="Tu nombre" required>
+                    <input type="text" name="name" value="{{ old('name') }}" class="form-control @error('name') is-invalid @enderror" placeholder="Tu nombre" required>
                 </div>
                 <div class="mb-3">
                     <label class="form-label fw-medium">Email</label>
-                    <input type="email" name="email" class="form-control" placeholder="tu@email.com" required>
+                    <input type="email" name="email" value="{{ old('email') }}" class="form-control @error('email') is-invalid @enderror" placeholder="tu@email.com" required>
                 </div>
                 <div class="mb-3">
                     <label class="form-label fw-medium">Contraseña</label>
-                    <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+                    <input type="password" name="password" class="form-control @error('password') is-invalid @enderror" placeholder="••••••••" required>
                 </div>
                 <div class="mb-4">
                     <label class="form-label fw-medium">Confirmar contraseña</label>
